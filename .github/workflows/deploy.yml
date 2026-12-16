@@ -24,7 +24,7 @@ concurrency:
 jobs:
   test:
     name: Build and test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.56 cannot install its browser on Ubuntu 26.04
     timeout-minutes: 30
     outputs:
       passed: ${{ steps.result.outputs.passed }}
@@ -100,7 +100,7 @@ jobs:
     name: Publish the site and the test report
     needs: test
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.56 cannot install its browser on Ubuntu 26.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
