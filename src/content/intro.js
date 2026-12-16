@@ -95,15 +95,15 @@ const SITE_INTRO = `
 <div class="focus-note" data-testid="intro-focus"><b>Focus on your trainer's flavour.</b> This course shows you three flavours of SQL, but you don't need to learn all three. Concentrate on the one your trainer has asked you to use: it's the one you'll use on your course and for the capstone project. Where the dialects differ, read the line for yours and just skim the others.</div>
 <ul class="dialect-legend">
   <li><span class="ddiff-tag sqlite"><span aria-hidden="true">🪶</span> SQLite</span> runs here. This is the version to practise.</li>
-  <li><span class="ddiff-tag mysql"><span aria-hidden="true">🐬</span> MySQL</span> for comparison: you'd run it in MySQL Workbench.</li>
-  <li><span class="ddiff-tag tsql"><span aria-hidden="true">🪟</span> T-SQL</span> for comparison: you'd run it in SQL Server Management Studio.</li>
+  <li><span class="ddiff-tag mysql"><span aria-hidden="true">🐬</span> MySQL</span> for comparison: you'd run it in VS Code (or MySQL Workbench).</li>
+  <li><span class="ddiff-tag tsql"><span aria-hidden="true">🪟</span> T-SQL</span> for comparison: you'd run it in VS Code (or SQL Server Management Studio).</li>
 </ul>
 <p>If you type MySQL or T-SQL out of habit, such as <code>TOP 10</code> or <code>YEAR(OrderDate)</code>, you'll get a message showing the SQLite way.</p>
 
 <section class="install-callout" data-testid="intro-install">
   <h2>Practising on your own computer</h2>
   <p>You don't need to install anything for the lessons. You <strong>will</strong> need SQL on your own computer for the <a href="#/lesson/capstone">capstone project</a> at the end, and it's good practice for using SQL at work. There are step-by-step guides for Windows and Mac:</p>
-  <ul class="plain"><li><strong>🪟 SQL Server</strong> (T-SQL), with Docker and VS Code, or SSMS on Windows</li><li><strong>🐬 MySQL</strong> with MySQL Workbench, or in Docker</li><li><strong>🪶 SQLite</strong> with DB Browser for SQLite: the quickest, using the same Northwind as this site</li></ul>
+  <ul class="plain"><li><strong>🪟 SQL Server</strong> (T-SQL) with VS Code: installed on Windows, or in Docker on Windows or Mac</li><li><strong>🐬 MySQL</strong> with VS Code, on Windows or Mac, or in Docker</li><li><strong>🪶 SQLite</strong> with DB Browser for SQLite: the quickest, using the same Northwind as this site</li></ul>
   <p><a class="btn primary" href="#/install" data-testid="intro-install-link">Install on your computer</a></p>
 </section>
 

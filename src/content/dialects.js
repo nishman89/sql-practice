@@ -4,8 +4,8 @@
 const K = s => `<code>${esc(s)}</code>`;
 
 const DIALECT_INFO = {
-  mysql:{name:'🐬 MySQL', who:'Open source, owned by Oracle. Very common behind websites and web apps.', tool:'MySQL Workbench'},
-  tsql:{name:'🪟 T-SQL', who:'Transact-SQL: Microsoft\'s dialect, used by SQL Server and Azure SQL.', tool:'SQL Server Management Studio (SSMS)'},
+  mysql:{name:'🐬 MySQL', who:'Open source, owned by Oracle. Very common behind websites and web apps.', tool:'VS Code (or MySQL Workbench)'},
+  tsql:{name:'🪟 T-SQL', who:'Transact-SQL: Microsoft\'s dialect, used by SQL Server and Azure SQL.', tool:'VS Code (or SQL Server Management Studio)'},
   lab:{name:'🪶 SQLite', who:'A small database engine built into phones, apps and browsers. It\'s the dialect this course uses, and it runs right here in your browser.', tool:'This website'}
 };
 
@@ -51,7 +51,7 @@ const DIALECTS = [
   {group:'Advanced', task:'Window functions', mysql:'MySQL 8 and later', tsql:'SQL Server 2012 and later', lab:'SQLite 3.25 and later', try:'SELECT ProductName, UnitPrice,\n       RANK() OVER (ORDER BY UnitPrice DESC) AS PriceRank\nFROM Products;'},
   {group:'Advanced', task:'Percentiles', mysql:'None', tsql:K('PERCENTILE_CONT')+', '+K('PERCENTILE_DISC'), lab:'None: use '+K('CUME_DIST()')},
   {group:'Advanced', task:'Pivot and unpivot', mysql:K('CASE')+' with '+K('GROUP BY')+'; '+K('UNION ALL'), tsql:K('PIVOT')+' / '+K('UNPIVOT'), lab:K('CASE')+' with '+K('GROUP BY')+'; '+K('UNION ALL')},
-  {group:'Advanced', task:'See the query plan', mysql:K('EXPLAIN SELECT …'), tsql:'Execution plan in SSMS', lab:K('EXPLAIN QUERY PLAN SELECT …'), try:"EXPLAIN QUERY PLAN SELECT * FROM Customers WHERE City = 'London';"},
+  {group:'Advanced', task:'See the query plan', mysql:K('EXPLAIN SELECT …'), tsql:'Execution plan (Estimated Plan in VS Code, or Ctrl + M in SSMS)', lab:K('EXPLAIN QUERY PLAN SELECT …'), try:"EXPLAIN QUERY PLAN SELECT * FROM Customers WHERE City = 'London';"},
   {group:'Advanced', task:'List indexes', mysql:K('SHOW INDEX FROM t'), tsql:K("EXEC sp_helpindex 't'"), lab:K("PRAGMA index_list('t')"), try:"PRAGMA index_list('Customers');"}
 ];
 
@@ -60,8 +60,8 @@ const FLAVOURS_LEARN = `
 <p>SQL is an international standard (ISO/ANSI). Each database product implements that standard, then adds its own extras: extra functions, its own way of limiting rows, its own procedural code. A query you write for one database will usually run on another, but not always.</p>
 <h3>Three flavours you'll meet</h3>
 <div class="flavour-cards">
-  <div class="flavour mysql"><b><span class="ficon" aria-hidden="true">🐬</span> MySQL</b><span>Open source, owned by Oracle. Very common behind websites. Used with MySQL Workbench.</span></div>
-  <div class="flavour tsql"><b><span class="ficon" aria-hidden="true">🪟</span> T-SQL</b><span>Transact-SQL, Microsoft's dialect for SQL Server and Azure SQL. Used with SSMS.</span></div>
+  <div class="flavour mysql"><b><span class="ficon" aria-hidden="true">🐬</span> MySQL</b><span>Open source, owned by Oracle. Very common behind websites. Used with VS Code or MySQL Workbench.</span></div>
+  <div class="flavour tsql"><b><span class="ficon" aria-hidden="true">🪟</span> T-SQL</b><span>Transact-SQL, Microsoft's dialect for SQL Server and Azure SQL. Used with VS Code or SSMS.</span></div>
   <div class="flavour sqlite"><b><span class="ficon" aria-hidden="true">🪶</span> SQLite</b><span>A small engine built into phones, apps and browsers. <strong>This course uses SQLite</strong>, and it runs right here.</span></div>
 </div>
 <div class="focus-note" data-testid="flavours-focus"><b>Focus on your trainer's flavour.</b> This course shows you three flavours of SQL, but you don't need to learn all three. Concentrate on the one your trainer has asked you to use: it's the one you'll use on your course and for the capstone project. Where the dialects differ, read the line for yours and just skim the others.</div>

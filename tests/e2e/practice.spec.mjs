@@ -50,6 +50,14 @@ test.describe('the ERD maker', () => {
   });
 });
 test.describe('reference pages', () => {
+  test('the SQL Server and MySQL guides all use VS Code', async ({ page }) => {
+    await page.goto('#/install');
+    for (const [tab, title, ext] of [['windows-sqlserver','SQL Server on Windows with VS Code','SQL Server (mssql)'],['docker-sqlserver','SQL Server with Docker and VS Code','SQL Server (mssql)'],
+                                     ['windows-mysql','MySQL on Windows with VS Code','SQLTools'],['mac-mysql','MySQL on Mac with VS Code','SQLTools'],['docker-mysql','MySQL with Docker and VS Code','SQLTools']]){
+      await id(page, `install-tab-${tab}`).click(); const panel = id(page, 'install-panel');
+      await expect(panel).toContainText(title); await expect(panel).toContainText(ext);
+    }
+  });
   test('the install guides switch between the six options', async ({ page }) => {
     await page.goto('#/install'); const tabs = page.locator('[data-testid^="install-tab-"]'); await expect(tabs).toHaveCount(6);
     await tabs.nth(1).click(); await expect(id(page, 'install-panel')).toBeVisible();

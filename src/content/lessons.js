@@ -512,9 +512,9 @@ ${C("SELECT CompanyName, City\nFROM Customers\nWHERE Country = 'France'\nORDER B
 ${C("SELECT ProductName\nFROM Products\nORDER BY ProductName\nLIMIT 5 OFFSET 10;")}
 ${HD(['tsql'],'Returning the first rows with TOP')}
 <p>T-SQL has no <code>LIMIT</code>. Instead, <code>TOP</code> goes straight after <code>SELECT</code>:</p>
-${C("SELECT TOP 5 ProductName, UnitPrice\nFROM Products\nORDER BY UnitPrice DESC;", false, READ_ONLY('tsql','SQL Server Management Studio'))}
+${C("SELECT TOP 5 ProductName, UnitPrice\nFROM Products\nORDER BY UnitPrice DESC;", false, READ_ONLY('tsql','VS Code or SSMS'))}
 <p>To skip rows first, T-SQL adds <code>OFFSET … FETCH</code> to the <code>ORDER BY</code>. This skips the 10 most expensive products and returns the next 5:</p>
-${C("SELECT ProductName, UnitPrice\nFROM Products\nORDER BY UnitPrice DESC\nOFFSET 10 ROWS FETCH NEXT 5 ROWS ONLY;", false, READ_ONLY('tsql','SQL Server Management Studio'))}
+${C("SELECT ProductName, UnitPrice\nFROM Products\nORDER BY UnitPrice DESC\nOFFSET 10 ROWS FETCH NEXT 5 ROWS ONLY;", false, READ_ONLY('tsql','VS Code or SSMS'))}
 ${DIFF({title:'Limiting rows in each dialect', sqlite:'-- first 5 rows\nSELECT … ORDER BY UnitPrice DESC LIMIT 5\n-- skip 10, then 5\nSELECT … ORDER BY UnitPrice DESC LIMIT 5 OFFSET 10', mysql:'-- first 5 rows\nSELECT … ORDER BY UnitPrice DESC LIMIT 5\n-- skip 10, then 5\nSELECT … ORDER BY UnitPrice DESC LIMIT 5 OFFSET 10\nSELECT … ORDER BY UnitPrice DESC LIMIT 10, 5', tsql:'-- first 5 rows\nSELECT TOP 5 … ORDER BY UnitPrice DESC\n-- skip 10, then 5\nSELECT … ORDER BY UnitPrice DESC\n    OFFSET 10 ROWS FETCH NEXT 5 ROWS ONLY', note:'T-SQL puts <code>TOP</code> straight after <code>SELECT</code>, and paging needs an <code>ORDER BY</code>. MySQL\'s short form <code>LIMIT 10, 5</code> means skip 10, then take 5: the opposite order to how it reads.'})}
 ${TIP('<code>LIMIT</code> without <code>ORDER BY</code> gives you <em>some</em> rows, not the top ones. Sort first.')}`,
     ex:[
@@ -557,7 +557,7 @@ ${TIP('<code>LIKE</code> ignores upper and lower case (for A to Z), but <code>GL
 ${DIFF({title:'Matching a set of characters in each dialect', sqlite:"WHERE CategoryName GLOB '[BS]*'", mysql:"WHERE CategoryName REGEXP '^[BS]'", tsql:"WHERE CategoryName LIKE '[BS]%'", note:'T-SQL lets you put a set in square brackets inside <code>LIKE</code>. MySQL and SQLite don\'t: MySQL uses <code>REGEXP</code>, and SQLite uses <code>GLOB</code>.'})}
 ${HD(['tsql'],'Character sets inside LIKE')}
 <p>In T-SQL, <code>LIKE</code> itself understands sets in square brackets: <code>[BS]</code> means B or S, and <code>[^BS]</code> means anything else. Categories whose name starts with B or S:</p>
-${C("SELECT CategoryName\nFROM Categories\nWHERE CategoryName LIKE '[BS]%';", false, READ_ONLY('tsql','SQL Server Management Studio'))}
+${C("SELECT CategoryName\nFROM Categories\nWHERE CategoryName LIKE '[BS]%';", false, READ_ONLY('tsql','VS Code or SSMS'))}
 ${HD(['mysql'],'Regular expressions with REGEXP')}
 <p>MySQL has <code>REGEXP</code> (also written <code>RLIKE</code>). It uses <strong>regular expressions</strong>, often shortened to <em>regex</em>: a mini-language for <strong>pattern recognition</strong> in text. Regular expressions can describe far more than <code>LIKE</code> can, such as "starts with a vowel", "ends in a number" or "contains Ch or Ma". Unlike <code>LIKE</code>, a regular expression matches anywhere in the text unless you say otherwise. The basics:</p>
 <table class="mini"><tr><th>Pattern</th><th>Means</th><th>Example</th></tr>
@@ -566,9 +566,9 @@ ${HD(['mysql'],'Regular expressions with REGEXP')}
 <tr><td><code>[ ]</code></td><td>Any one character in the set</td><td><code>'^[AEIOU]'</code>: starts with a vowel</td></tr>
 <tr><td><code>|</code></td><td>Or</td><td><code>'Ch|Ma'</code>: contains Ch or Ma</td></tr></table>
 <p>In MySQL, products whose name <strong>starts with a vowel</strong>: <code>^</code> means "starts with" and <code>[AEIOU]</code> means any one of those letters:</p>
-${C("SELECT ProductName\nFROM Products\nWHERE ProductName REGEXP '^[AEIOU]';", false, READ_ONLY('mysql','MySQL Workbench'))}
+${C("SELECT ProductName\nFROM Products\nWHERE ProductName REGEXP '^[AEIOU]';", false, READ_ONLY('mysql','VS Code or MySQL Workbench'))}
 <p class="further">📖 <strong>Further reading on regular expressions</strong>, if you want to know more: <a href="https://regexone.com/" target="_blank" rel="noopener">RegexOne</a> teaches them step by step with interactive exercises, <a href="https://regex101.com/" target="_blank" rel="noopener">regex101</a> lets you test a pattern and explains each part of it, and the <a href="https://dev.mysql.com/doc/en/pattern-matching.html" target="_blank" rel="noopener">MySQL manual</a> covers <code>REGEXP</code> in MySQL itself. Regular expressions are used far beyond SQL, in programming languages, text editors and search tools, so they're well worth learning.</p>
-<p>SQLite doesn't come with a regular expression engine, so try the <code>REGEXP</code> example above in MySQL Workbench. Here in SQLite, <code>GLOB</code> and <code>LIKE</code> get the same results. This finds products that start with a vowel, end in "ale", or contain "Ch":</p>
+<p>SQLite doesn't come with a regular expression engine, so try the <code>REGEXP</code> example above in MySQL (in VS Code or MySQL Workbench). Here in SQLite, <code>GLOB</code> and <code>LIKE</code> get the same results. This finds products that start with a vowel, end in "ale", or contain "Ch":</p>
 ${C("SELECT ProductName\nFROM Products\nWHERE ProductName GLOB '[AEIOU]*'\n   OR ProductName LIKE '%ale'\n   OR ProductName LIKE '%Ch%';")}
 ${DIFF({title:'Regular expressions in each dialect', sqlite:'~No REGEXP built in: use GLOB or LIKE', mysql:"WHERE ProductName REGEXP '^[AEIOU]'", tsql:"~No REGEXP: use LIKE '[AEIOU]%'"})}`,
     ex:[
@@ -593,7 +593,7 @@ ${HD(['sqlite'],'The || operator')}
 ${C("SELECT FirstName || ' ' || LastName AS 'Full Name'\nFROM Employees;")}
 ${HD(['tsql'],'The + operator')}
 <p><strong>In T-SQL, you can join text with <code>+</code></strong>, which you'll see a lot in SQL Server code:</p>
-${C("SELECT FirstName + ' ' + LastName AS 'Full Name'\nFROM Employees;", false, READ_ONLY('tsql','SQL Server Management Studio'))}
+${C("SELECT FirstName + ' ' + LastName AS 'Full Name'\nFROM Employees;", false, READ_ONLY('tsql','VS Code or SSMS'))}
 ${HD(['mysql'],'No operator in MySQL')}
 <p>MySQL has no operator for joining text at all, so there you always use <code>CONCAT</code>. Because the shortcuts differ, <code>CONCAT</code> is the one to learn: it works everywhere.</p>
 ${TIP('Don\'t use <code>+</code> to join text in SQLite or MySQL: there it adds numbers, so <code>\'Nancy\' + \'Davolio\'</code> gives 0. Only T-SQL joins text with <code>+</code>.')}
@@ -1101,10 +1101,10 @@ ${C("SELECT name FROM sqlite_master\nWHERE type = 'view'\nORDER BY name;")}`,
     learn:`
 <p>A <strong>stored procedure</strong> is a named, reusable block of SQL saved in the database. Instead of writing the same statements every time, you call the procedure by name and pass in values, called <strong>parameters</strong>.</p>
 <ul class="plain"><li><strong>No duplication:</strong> every application and user calls the same logic instead of rewriting it.</li><li><strong>Consistency:</strong> a change to the logic is made in one place.</li><li><strong>Security:</strong> people can be allowed to run a procedure without being given direct access to its tables.</li></ul>
-${TIP('<strong>SQLite has no stored procedures.</strong> It runs inside your application, so the application\'s own code does this job. The examples below are MySQL and T-SQL, so try them in MySQL Workbench or SQL Server Management Studio.')}
+${TIP('<strong>SQLite has no stored procedures.</strong> It runs inside your application, so the application\'s own code does this job. The examples below are MySQL and T-SQL, so try them in VS Code, MySQL Workbench or SQL Server Management Studio.')}
 ${HD(['mysql','tsql'],'Creating a procedure')}
 <p>This procedure updates a customer's phone number. It takes two parameters: the customer's ID and the new number.</p>
-${C("DELIMITER //\n\nCREATE PROCEDURE UpdateCustomerPhone(\n    IN p_CustomerID CHAR(5),\n    IN p_NewPhone   VARCHAR(24)\n)\nBEGIN\n    UPDATE Customers\n    SET Phone = p_NewPhone\n    WHERE CustomerID = p_CustomerID;\nEND //\n\nDELIMITER ;", false, READ_ONLY('mysql','MySQL Workbench'))}
+${C("DELIMITER //\n\nCREATE PROCEDURE UpdateCustomerPhone(\n    IN p_CustomerID CHAR(5),\n    IN p_NewPhone   VARCHAR(24)\n)\nBEGIN\n    UPDATE Customers\n    SET Phone = p_NewPhone\n    WHERE CustomerID = p_CustomerID;\nEND //\n\nDELIMITER ;", false, READ_ONLY('mysql','VS Code or MySQL Workbench'))}
 <table class="mini"><tr><th>Part</th><th>What it does</th></tr>
 <tr><td><code>DELIMITER //</code></td><td>Temporarily changes the end-of-statement marker, so MySQL doesn't stop at the semicolons inside the procedure</td></tr>
 <tr><td><code>CREATE PROCEDURE UpdateCustomerPhone</code></td><td>Names the procedure</td></tr>
@@ -1112,13 +1112,13 @@ ${C("DELIMITER //\n\nCREATE PROCEDURE UpdateCustomerPhone(\n    IN p_CustomerID 
 <tr><td><code>BEGIN … END</code></td><td>Wraps the statements the procedure runs</td></tr>
 <tr><td><code>DELIMITER ;</code></td><td>Puts the normal semicolon back</td></tr></table>
 <p>The T-SQL version is similar. Parameters start with <code>@</code>, and there's no <code>DELIMITER</code>:</p>
-${C("CREATE PROCEDURE UpdateCustomerPhone\n    @CustomerID CHAR(5),\n    @NewPhone   VARCHAR(24)\nAS\nBEGIN\n    UPDATE Customers\n    SET    Phone = @NewPhone\n    WHERE  CustomerID = @CustomerID;\nEND;", false, READ_ONLY('tsql','SQL Server Management Studio'))}
+${C("CREATE PROCEDURE UpdateCustomerPhone\n    @CustomerID CHAR(5),\n    @NewPhone   VARCHAR(24)\nAS\nBEGIN\n    UPDATE Customers\n    SET    Phone = @NewPhone\n    WHERE  CustomerID = @CustomerID;\nEND;", false, READ_ONLY('tsql','VS Code or SSMS'))}
 ${HD(['mysql','tsql'],'Running a procedure')}
 ${DIFF({title:'Calling a procedure in each dialect', mysql:"CALL UpdateCustomerPhone('ALFKI', '0121-555-5555');", tsql:"EXEC UpdateCustomerPhone\n    @CustomerID = 'ALFKI',\n    @NewPhone   = '0121-555-5555';", sqlite:'~No stored procedures: use a view for saved queries, and your application for the rest.'})}
 ${HD(['mysql','tsql'],'A procedure that returns rows')}
 <p>A procedure can also run a <code>SELECT</code> and hand back its result, such as a customer's contact name:</p>
-${C("DELIMITER //\n\nCREATE PROCEDURE GetCustomerContactName(\n    IN p_CustomerID CHAR(5)\n)\nBEGIN\n    SELECT ContactName\n    FROM Customers\n    WHERE CustomerID = p_CustomerID;\nEND //\n\nDELIMITER ;\n\nCALL GetCustomerContactName('ALFKI');", false, READ_ONLY('mysql','MySQL Workbench'))}
-${C("CREATE PROCEDURE GetCustomerContactName\n    @CustomerID CHAR(5)\nAS\nBEGIN\n    SELECT ContactName\n    FROM Customers\n    WHERE CustomerID = @CustomerID;\nEND;\n\nEXEC GetCustomerContactName @CustomerID = 'ALFKI';", false, READ_ONLY('tsql','SQL Server Management Studio'))}
+${C("DELIMITER //\n\nCREATE PROCEDURE GetCustomerContactName(\n    IN p_CustomerID CHAR(5)\n)\nBEGIN\n    SELECT ContactName\n    FROM Customers\n    WHERE CustomerID = p_CustomerID;\nEND //\n\nDELIMITER ;\n\nCALL GetCustomerContactName('ALFKI');", false, READ_ONLY('mysql','VS Code or MySQL Workbench'))}
+${C("CREATE PROCEDURE GetCustomerContactName\n    @CustomerID CHAR(5)\nAS\nBEGIN\n    SELECT ContactName\n    FROM Customers\n    WHERE CustomerID = @CustomerID;\nEND;\n\nEXEC GetCustomerContactName @CustomerID = 'ALFKI';", false, READ_ONLY('tsql','VS Code or SSMS'))}
 <h3>Views or stored procedures?</h3>
 <p>Both save SQL in the database so it can be reused. The difference is what they can do:</p>
 <table class="mini"><tr><th></th><th>View</th><th>Stored procedure</th></tr>
@@ -1319,7 +1319,7 @@ ${C("EXPLAIN QUERY PLAN\nSELECT CategoryID, AVG(UnitPrice)\nFROM Products\nGROUP
 <p>List the indexes on a table with <code>PRAGMA index_list</code>, or every index in the database from <code>sqlite_master</code>:</p>
 ${C("SELECT name, tbl_name FROM sqlite_master WHERE type = 'index';")}
 ${TIP('Indexes you create in this lesson last until you reload the page.')}
-${DIFF({title:'Indexes and query plans in each dialect', common:'CREATE INDEX idx_customer_city ON Customers(City);', otherTitle:'Seeing the plan and the indexes', sqlite:"EXPLAIN QUERY PLAN SELECT …;\nPRAGMA index_list('Customers');", mysql:'EXPLAIN SELECT …;\nSHOW INDEX FROM Customers;', tsql:"-- Turn on the execution plan in SSMS, then run the query\nEXEC sp_helpindex 'Customers';", note:'In MySQL\'s <code>EXPLAIN</code>, <code>type = ALL</code> is a full table scan (SQLite\'s <code>SCAN</code>), and <code>ref</code> or <code>range</code> is an index seek (SQLite\'s <code>SEARCH</code>).'})}
+${DIFF({title:'Indexes and query plans in each dialect', common:'CREATE INDEX idx_customer_city ON Customers(City);', otherTitle:'Seeing the plan and the indexes', sqlite:"EXPLAIN QUERY PLAN SELECT …;\nPRAGMA index_list('Customers');", mysql:'EXPLAIN SELECT …;\nSHOW INDEX FROM Customers;', tsql:"-- VS Code: select the query and click Estimated Plan\n-- (in SSMS, turn on the execution plan with Ctrl + M)\nEXEC sp_helpindex 'Customers';", note:'In MySQL\'s <code>EXPLAIN</code>, <code>type = ALL</code> is a full table scan (SQLite\'s <code>SCAN</code>), and <code>ref</code> or <code>range</code> is an index seek (SQLite\'s <code>SEARCH</code>).'})}
 ${TIP('Indexes you create here last until you reload the page. Names starting <code>sqlite_autoindex</code> are created automatically for primary keys and <code>UNIQUE</code> columns.')}`,
     ex:[
       {p:'Use EXPLAIN QUERY PLAN to see how SQLite finds the orders for customer ALFKI (SELECT * FROM Orders WHERE CustomerID = \'ALFKI\'). If you haven\'t created an index yet, it should scan the whole table.', hint:"EXPLAIN QUERY PLAN SELECT * FROM Orders WHERE CustomerID = 'ALFKI';", sol:"EXPLAIN QUERY PLAN SELECT * FROM Orders WHERE CustomerID = 'ALFKI';"},

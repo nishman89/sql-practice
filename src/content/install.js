@@ -12,14 +12,45 @@ const INSTALL_INTRO = `
 <p>There are six ways to set up, giving you one of three dialects. <strong>T-SQL is the dialect of Microsoft SQL Server</strong>, so to write T-SQL you install SQL Server; <strong>MySQL</strong> and <strong>SQLite</strong> are each both the dialect and the database. Check it works on your computer, then pick the dialect your course uses:</p>
 <div class="tbl-wrap"><table class="mini choose-os"><tr><th>Option</th><th>Dialect</th><th>Windows</th><th>Mac</th><th>You write SQL in</th><th>Northwind</th></tr>
 <tr><td><button type="button" class="linkish" data-install-tab="docker-sqlserver" data-testid="choose-docker-sqlserver">SQL Server with Docker</button></td><td>🪟 T-SQL</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-yes" aria-label="Yes">✓</span><small>Apple chip: see the guide</small></td><td>VS Code</td><td>Ready to use</td></tr>
-<tr><td><button type="button" class="linkish" data-install-tab="windows-sqlserver" data-testid="choose-windows-sqlserver">SQL Server on Windows</button></td><td>🪟 T-SQL</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-no" aria-label="No">–</span></td><td>SSMS</td><td>Run a script</td></tr>
-<tr><td><button type="button" class="linkish" data-install-tab="windows-mysql" data-testid="choose-windows-mysql">MySQL on Windows</button></td><td>🐬 MySQL</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-no" aria-label="No">–</span></td><td>MySQL Workbench</td><td>Run a script</td></tr>
-<tr><td><button type="button" class="linkish" data-install-tab="mac-mysql" data-testid="choose-mac-mysql">MySQL on Mac</button></td><td>🐬 MySQL</td><td class="os"><span class="os-no" aria-label="No">–</span></td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td>MySQL Workbench</td><td>Run a script</td></tr>
-<tr><td><button type="button" class="linkish" data-install-tab="docker-mysql" data-testid="choose-docker-mysql">MySQL with Docker</button></td><td>🐬 MySQL</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td>MySQL Workbench</td><td>Run a script</td></tr>
+<tr><td><button type="button" class="linkish" data-install-tab="windows-sqlserver" data-testid="choose-windows-sqlserver">SQL Server on Windows</button></td><td>🪟 T-SQL</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-no" aria-label="No">–</span></td><td>VS Code</td><td>Run a script</td></tr>
+<tr><td><button type="button" class="linkish" data-install-tab="windows-mysql" data-testid="choose-windows-mysql">MySQL on Windows</button></td><td>🐬 MySQL</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-no" aria-label="No">–</span></td><td>VS Code</td><td>Run a script</td></tr>
+<tr><td><button type="button" class="linkish" data-install-tab="mac-mysql" data-testid="choose-mac-mysql">MySQL on Mac</button></td><td>🐬 MySQL</td><td class="os"><span class="os-no" aria-label="No">–</span></td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td>VS Code</td><td>Run a script</td></tr>
+<tr><td><button type="button" class="linkish" data-install-tab="docker-mysql" data-testid="choose-docker-mysql">MySQL with Docker</button></td><td>🐬 MySQL</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td>VS Code</td><td>Run a script</td></tr>
 <tr><td><button type="button" class="linkish" data-install-tab="sqlite" data-testid="choose-sqlite">SQLite</button></td><td>🪶 SQLite</td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td class="os"><span class="os-yes" aria-label="Yes">✓</span></td><td>DB Browser for SQLite</td><td>Download the file</td></tr>
 </table></div>
 <div class="os-summary"><div><b>On Windows</b><span>Everything except the Mac-only MySQL guide. For T-SQL, <em>SQL Server with Docker</em> or <em>SQL Server on Windows</em>; for MySQL, <em>MySQL on Windows</em>.</span></div><div><b>On a Mac</b><span>SQL Server only runs in Docker, so for T-SQL use <em>SQL Server with Docker</em>. For MySQL, <em>MySQL on Mac</em> or <em>MySQL with Docker</em>.</span></div><div><b>Quickest of all</b><span><em>SQLite</em>: one small app and one file, on either system, using the same dialect and Northwind as this site.</span></div></div>
 ${TIP('<strong>Install the one your trainer has asked you to use</strong>: that\'s the flavour to focus on for your course and the capstone. The SQL you learn here works in all three, and the 🪶 🐬 🪟 notes in each lesson show where they differ.')}`;
+
+/* The VS Code steps every MySQL guide shares: SQLTools with its MySQL driver (Oracle's own VS Code extension was discontinued in 2026). */
+const MYSQL_VSCODE = (host, pw) => `
+<li><h3>Install VS Code and the MySQL extensions</h3>
+<p>Download <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> and install it. Open the Extensions view (the four squares on the left, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd>; <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on a Mac) and install both of these, published by <strong>Matheus Teixeira</strong>:</p>
+<ul class="plain"><li><strong>SQLTools</strong></li><li><strong>SQLTools MySQL/MariaDB/TiDB</strong> (the driver that lets SQLTools talk to MySQL)</li></ul>
+${TIP('Older guides use the <em>MySQL Shell for VS Code</em> extension. Oracle discontinued it in 2026, so use SQLTools instead.')}</li>
+
+<li><h3>Connect to Northwind</h3>
+<p>Click the <strong>SQLTools</strong> icon that's appeared on the left (a database cylinder), then <strong>Add New Connection</strong> and choose <strong>MySQL</strong>. Fill in:</p>
+<table class="mini"><tr><th>Field</th><th>Enter</th></tr>
+<tr><td>Connection name</td><td><code>Northwind</code> (any name you like)</td></tr>
+<tr><td>Connect using</td><td>Server and Port</td></tr>
+<tr><td>Server Address</td><td><code>${host}</code></td></tr>
+<tr><td>Port</td><td><code>3306</code></td></tr>
+<tr><td>Database</td><td><code>northwind</code></td></tr>
+<tr><td>Username</td><td><code>root</code></td></tr>
+<tr><td>Use password</td><td>${pw}</td></tr></table>
+<p>Click <strong>Test Connection</strong>. When it says the connection was successful, click <strong>Save Connection</strong>, then <strong>Connect Now</strong>. Northwind's tables appear under the connection in the SQLTools panel.</p></li>
+
+<li><h3>Run your first query</h3>
+<p>SQLTools opens a query editor when you connect (or right-click the connection and choose <strong>New SQL File</strong>). Type this, put your cursor on it, then press <kbd>Ctrl</kbd> + <kbd>E</kbd> and then <kbd>Ctrl</kbd> + <kbd>E</kbd> again (<kbd>Cmd</kbd> + <kbd>E</kbd>, <kbd>Cmd</kbd> + <kbd>E</kbd> on a Mac):</p>
+${CMD('SELECT CompanyName, City, Country\nFROM Customers\nLIMIT 10;')}
+<p>You should see ten customers. This is 🐬 MySQL: the <a href="#/dialects">SQL dialects</a> page lists where it differs from the SQLite on this site.</p>
+${TIP('To run a whole file, such as a stored procedure with its <code>DELIMITER</code> lines, select everything (<kbd>Ctrl</kbd> + <kbd>A</kbd>) and press <kbd>Ctrl</kbd> + <kbd>E</kbd>, <kbd>Ctrl</kbd> + <kbd>E</kbd>. If VS Code ever objects to <code>DELIMITER</code>, run that script from the command line instead, the same way you loaded Northwind.')}</li>`;
+
+const MYSQL_TROUBLE = `
+<details class="trouble"><summary>"Access denied for user 'root'"</summary>
+<p>The password is wrong. It's the root password you chose when installing MySQL; capitals matter. If you've forgotten it, the simplest fix on a practice computer is to uninstall MySQL, delete its data folder, and install it again.</p></details>
+<details class="trouble"><summary>"Unknown database 'northwind'"</summary>
+<p>Northwind hasn't been loaded yet. Go back to the <strong>Load Northwind</strong> step.</p></details>`;
 
 const INSTALL_OPTIONS = [
   { id:'docker-sqlserver', tab:'🪟 SQL Server with Docker', os:OS('Windows','Mac'), title:'SQL Server with Docker and VS Code',
@@ -79,69 +110,96 @@ ${CMD('docker stop sql      # stop it\ndocker start sql     # start it again lat
 ${CMD('docker rm -f sql\ndocker run -d --name sql --platform linux/amd64 -p 1433:1433 -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Passw0rd2018" mcr.microsoft.com/mssql/server:2022-latest')}
 <p>Connect in VS Code as in step 4, but leave Database empty. Then download Microsoft's <a href="${MS_NORTHWIND}" target="_blank" rel="noopener">Northwind script (instnwnd.sql)</a> (if it opens in the browser, save the page as <code>instnwnd.sql</code>), open it in VS Code, and run it with <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>. Refresh the connection and the Northwind database appears.</p></details>`},
 
-  { id:'windows-sqlserver', tab:'🪟 SQL Server on Windows', os:OS('Windows'), title:'SQL Server on Windows with SSMS',
-    summary:'Installs SQL Server Express (free) directly on Windows, with SQL Server Management Studio to write queries.',
+  { id:'windows-sqlserver', tab:'🪟 SQL Server on Windows', os:OS('Windows'), title:'SQL Server on Windows with VS Code',
+    summary:'Installs SQL Server Express (free) directly on Windows, with no Docker, then uses VS Code and Microsoft\'s SQL Server extension to write queries.',
     body:`
 <ol class="install-steps">
 <li><h3>Install SQL Server Express</h3>
-<p>Download <strong>SQL Server Express</strong> from <a href="https://www.microsoft.com/sql-server/sql-server-downloads" target="_blank" rel="noopener">Microsoft's SQL Server downloads page</a>. Run it, choose <strong>Basic</strong>, accept the licence and let it install. Make a note of the <strong>instance name</strong> at the end, usually <code>SQLEXPRESS</code>.</p></li>
-<li><h3>Install SQL Server Management Studio (SSMS)</h3>
-<p>Download <a href="https://learn.microsoft.com/ssms/install/install" target="_blank" rel="noopener">SSMS</a> and install it. It's a large download, so start it early.</p></li>
-<li><h3>Connect</h3>
-<p>Open SSMS. In the <strong>Connect to Server</strong> window enter:</p>
+<p>Go to <a href="https://www.microsoft.com/sql-server/sql-server-downloads" target="_blank" rel="noopener">Microsoft's SQL Server downloads page</a> and, under <strong>SQL Server 2025 Express</strong>, click <strong>Download now</strong>. Run the file it downloads (<code>SQL2025-SSEI-Expr.exe</code>), choose <strong>Basic</strong>, accept the licence and click <strong>Install</strong>. It takes a few minutes.</p>
+<p>When it finishes, the last screen shows <strong>Instance name: SQLEXPRESS</strong>. You'll need that name to connect. Click <strong>Close</strong>; you don't need any of the other buttons.</p>
+<details class="trouble"><summary>The installer fails or stops part-way</summary>
+<p>On the first screen, choose <strong>Download Media</strong> instead of Basic, pick <strong>Express Core</strong> and download it, then run the downloaded file. Installing from the full download avoids problems fetching files during set-up.</p></details></li>
+
+<li><h3>Install VS Code and the SQL Server extension</h3>
+<p>Download <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> and install it. Then open the Extensions view (the four squares on the left, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd>), search for <strong>SQL Server (mssql)</strong> and install the one published by <strong>Microsoft</strong>.</p>
+${TIP('Older guides use SQL Server Management Studio (SSMS) or Azure Data Studio. Azure Data Studio was retired in February 2026. SSMS still works and many workplaces use it, so it\'s worth knowing, but you don\'t need it for this course.')}</li>
+
+<li><h3>Connect to SQL Server</h3>
+<p>Click the <strong>SQL Server</strong> icon that's appeared on the left, then <strong>+</strong> (Add Connection), and fill in:</p>
 <table class="mini"><tr><th>Field</th><th>Enter</th></tr>
 <tr><td>Server name</td><td><code>localhost\\SQLEXPRESS</code></td></tr>
-<tr><td>Authentication</td><td>Windows Authentication</td></tr>
-<tr><td>Trust server certificate</td><td>Tick it</td></tr></table></li>
+<tr><td>Authentication type</td><td>Windows Authentication (you sign in as yourself, so there's no password)</td></tr>
+<tr><td>Trust server certificate</td><td><strong>Tick it.</strong> SQL Server Express uses its own certificate, and without this the connection is refused.</td></tr>
+<tr><td>Database name</td><td>Leave it empty for now</td></tr></table>
+<p>Press <strong>Connect</strong>. The connection appears in the list with <em>Databases</em> underneath.</p></li>
+
 <li><h3>Load Northwind</h3>
-<p>Download Microsoft's <a href="${MS_NORTHWIND}" target="_blank" rel="noopener">Northwind script (instnwnd.sql)</a>. If it opens in the browser, press <kbd>Ctrl</kbd> + <kbd>S</kbd> and save it as <code>instnwnd.sql</code>. In SSMS choose <strong>File → Open → File</strong>, pick the script and press <strong>Execute</strong> (or <kbd>F5</kbd>). Right-click <strong>Databases</strong> and choose <strong>Refresh</strong>: Northwind appears.</p></li>
+<p>Download Microsoft's <a href="${MS_NORTHWIND}" target="_blank" rel="noopener">Northwind script (instnwnd.sql)</a>. If it opens in the browser, press <kbd>Ctrl</kbd> + <kbd>S</kbd> and save it as <code>instnwnd.sql</code>.</p>
+<p>In VS Code choose <strong>File → Open File</strong> and open it. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> to run the whole script; if VS Code asks which connection to use, pick the one you just made. When it says the query finished, right-click your connection and choose <strong>Refresh</strong>: <strong>Northwind</strong> appears under <em>Databases</em>.</p></li>
+
 <li><h3>Run your first query</h3>
-<p>Click <strong>New Query</strong> and run:</p>
-${CMD('USE Northwind;\nSELECT TOP 10 CompanyName, City, Country\nFROM Customers;')}</li>
+<p>Right-click the connection and choose <strong>New Query</strong>. Type this, then press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>:</p>
+${CMD('USE Northwind;\nSELECT TOP 10 CompanyName, City, Country\nFROM Customers;')}
+<p>You should see ten customers. This is 🪟 T-SQL, so remember <code>TOP</code> instead of <code>LIMIT</code>: the <a href="#/dialects">SQL dialects</a> page lists the other differences.</p></li>
 </ol>
-${TIP('You can also connect SSMS to the Docker container from the first tab: use server name <code>localhost,1433</code>, SQL Server Authentication, login <code>sa</code> and password <code>Passw0rd2018</code>.')}`},
+<details class="trouble"><summary>"A network-related or instance-specific error occurred"</summary>
+<p>SQL Server isn't running, or the server name is wrong. Check the name is <code>localhost\\SQLEXPRESS</code> with a backslash. Then start the service: press <kbd>Windows</kbd> + <kbd>R</kbd>, type <code>services.msc</code> and press Enter, find <strong>SQL Server (SQLEXPRESS)</strong>, right-click it and choose <strong>Start</strong>. Or open Command Prompt as administrator and run:</p>
+${CMD('net start MSSQL$SQLEXPRESS')}</details>
+<details class="trouble"><summary>"The certificate chain was issued by an authority that is not trusted"</summary>
+<p>Edit the connection (right-click → <strong>Edit Connection</strong>) and tick <strong>Trust server certificate</strong>.</p></details>
+${TIP('Prefer Docker, or on a Mac? The <strong>🪟 SQL Server with Docker</strong> tab runs SQL Server with Northwind already loaded, also with VS Code.')}`},
 
-  { id:'windows-mysql', tab:'🐬 MySQL on Windows', os:OS('Windows'), title:'MySQL on Windows with MySQL Workbench',
-    summary:'Installs MySQL Server and MySQL Workbench on Windows, then loads Northwind from a script.',
+  { id:'windows-mysql', tab:'🐬 MySQL on Windows', os:OS('Windows'), title:'MySQL on Windows with VS Code',
+    summary:'Installs MySQL Server on Windows, loads Northwind with one command, then uses VS Code and the SQLTools extension to write queries.',
     body:`
 <ol class="install-steps">
 <li><h3>Install MySQL Server</h3>
-<p>Go to <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">MySQL Community Server</a>, choose the <strong>8.4 LTS</strong> version and <strong>Microsoft Windows</strong>, and download the <strong>MSI Installer</strong>. On the next page click <em>No thanks, just start my download</em>.</p>
-<p>Run it with the default options. At the end it opens <strong>MySQL Configurator</strong>: click <strong>Next</strong> through the screens, and when asked, choose a <strong>root password</strong>. Write it down: you'll need it to connect. Click <strong>Execute</strong> to apply the settings, then <strong>Finish</strong>.</p>
-${TIP('Older guides use the all-in-one <em>MySQL Installer</em>. It\'s discontinued (MySQL 8.0 was its last version), so MySQL Server and Workbench are now separate downloads.')}</li>
-<li><h3>Install MySQL Workbench</h3>
-<p>Download <a href="https://dev.mysql.com/downloads/workbench/" target="_blank" rel="noopener">MySQL Workbench</a> for Windows and install it.</p></li>
-<li><h3>Connect</h3>
-<p>Open Workbench. Under <strong>MySQL Connections</strong> click <strong>Local instance</strong> (or click <strong>+</strong> and use host <code>127.0.0.1</code>, port <code>3306</code>, username <code>root</code>), then enter the root password you chose.</p></li>
+<p>Go to <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">MySQL Community Server</a>, choose the <strong>8.4 LTS</strong> version and <strong>Microsoft Windows</strong>, and download the <strong>Windows (x86, 64-bit), MSI Installer</strong>. On the next page click <em>No thanks, just start my download</em>.</p>
+<p>Run it and choose the <strong>Typical</strong> set-up. At the end, leave <strong>Run MySQL Configurator</strong> ticked and click <strong>Finish</strong>. In MySQL Configurator, click <strong>Next</strong> through the screens, keeping the defaults (port <code>3306</code>, and MySQL set to start when Windows starts). When it asks, choose a <strong>root password</strong> and write it down: you'll need it to load Northwind and to connect. Click <strong>Execute</strong> to apply the settings, then <strong>Finish</strong>.</p>
+${TIP('Older guides use the all-in-one <em>MySQL Installer</em>. It only ever installed MySQL 8.0, which reached end of life in April 2026, so use the MSI and MySQL Configurator instead.')}</li>
+
 <li><h3>Load Northwind</h3>
-<p><a href="${MYSQL_SCRIPT}" download data-testid="download-mysql-northwind">Download the MySQL Northwind script</a>. In Workbench choose <strong>File → Open SQL Script</strong>, pick the file and click the <strong>lightning bolt</strong> to run it all. It takes a moment. Then click the refresh icon next to <strong>Schemas</strong> on the left: <strong>northwind</strong> appears.</p></li>
-<li><h3>Run your first query</h3>
-<p>Open a new query tab (<kbd>Ctrl</kbd> + <kbd>T</kbd>) and run:</p>
-${CMD('USE northwind;\nSELECT CompanyName, City, Country\nFROM Customers\nLIMIT 10;')}</li>
-</ol>`},
+<p><a href="${MYSQL_SCRIPT}" download data-testid="download-mysql-northwind">Download the MySQL Northwind script</a> and leave it in your <strong>Downloads</strong> folder. Open <strong>Command Prompt</strong> (search for <em>cmd</em> in the Start menu; use Command Prompt rather than PowerShell for this step) and run these two commands:</p>
+${CMD('cd %USERPROFILE%\\Downloads\n"C:\\Program Files\\MySQL\\MySQL Server 8.4\\bin\\mysql.exe" -u root -p < MySQLNorthwindDatabase.sql')}
+<p>Type your root password when asked (nothing appears as you type). After a few seconds you're back at the prompt with no message: that means it worked. Northwind is loaded from the command line because the script contains commands, such as <code>DELIMITER</code>, that only MySQL's own command-line tool understands.</p>
+<details class="trouble"><summary>"The system cannot find the path specified"</summary>
+<p>MySQL may be in a different folder. Open <em>C:\\Program Files\\MySQL</em> in File Explorer and check the name of the <em>MySQL Server</em> folder (for example <em>MySQL Server 9.5</em> if you installed a newer version), then use that name in the command.</p></details>
+<details class="trouble"><summary>"Can't connect to MySQL server on 'localhost'"</summary>
+<p>The MySQL service isn't running. Press <kbd>Windows</kbd> + <kbd>R</kbd>, type <code>services.msc</code> and press Enter, find <strong>MySQL84</strong>, right-click it and choose <strong>Start</strong>. Or open Command Prompt as administrator and run <code>net start MySQL84</code>.</p></details></li>
+${MYSQL_VSCODE('localhost', 'Save as plaintext in settings, then type your root password (fine for a practice database on your own computer), or choose <em>Ask on connect</em>')}
+</ol>
+${MYSQL_TROUBLE}`},
 
-  { id:'mac-mysql', tab:'🐬 MySQL on Mac', os:OS('Mac'), title:'MySQL on Mac with MySQL Workbench',
-    summary:'Installs MySQL Server and MySQL Workbench on a Mac, then loads Northwind from a script.',
+  { id:'mac-mysql', tab:'🐬 MySQL on Mac', os:OS('Mac'), title:'MySQL on Mac with VS Code',
+    summary:'Installs MySQL Server on a Mac, loads Northwind with one command, then uses VS Code and the SQLTools extension to write queries.',
     body:`
 <ol class="install-steps">
 <li><h3>Install MySQL Server</h3>
-<p>Go to <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">MySQL Community Server</a>, choose the <strong>8.4 LTS</strong> version and <strong>macOS</strong>, and download the <strong>DMG Archive</strong> that matches your Mac: <strong>ARM</strong> for an Apple chip (M1 to M4), <strong>x86</strong> for Intel. Click <em>No thanks, just start my download</em>.</p>
-<p>Open the DMG, run the installer package and follow the prompts. When asked, choose <strong>Use Strong Password Encryption</strong> and set a <strong>root password</strong>. Write it down: you'll need it to connect. MySQL then starts automatically; you can manage it in System Settings → MySQL.</p>
+<p>Go to <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">MySQL Community Server</a>, choose the <strong>8.4 LTS</strong> version and <strong>macOS</strong>, and download the <strong>DMG Archive</strong> that matches your Mac: <strong>ARM, 64-bit</strong> for an Apple chip (M1 to M4), or <strong>x86, 64-bit</strong> for an Intel chip. To check, open the Apple menu and choose <strong>About This Mac</strong>. On the next page click <em>No thanks, just start my download</em>.</p>
+<p>Open the DMG and run the installer package. When asked, choose <strong>Use Strong Password Encryption</strong>, set a <strong>root password</strong> and write it down: you'll need it to load Northwind and to connect. Leave <strong>Start MySQL Server once the installation is complete</strong> ticked.</p>
 <details class="trouble"><summary>"Cannot be opened because it is from an unidentified developer"</summary>
-<p>Right-click (or Control-click) the installer and choose <strong>Open</strong>, then confirm. Or go to System Settings → Privacy &amp; Security, scroll down and click <strong>Open Anyway</strong>.</p></details></li>
-<li><h3>Install MySQL Workbench</h3>
-<p>Download <a href="https://dev.mysql.com/downloads/workbench/" target="_blank" rel="noopener">MySQL Workbench</a> for macOS (again, ARM or x86 to match your Mac), open the DMG and drag Workbench into Applications.</p>
-${TIP('If an older version of Workbench crashes when you run a query, remove it and install the latest version from the link above.')}</li>
-<li><h3>Connect</h3>
-<p>Open Workbench from Applications. Under <strong>MySQL Connections</strong> click <strong>Local instance</strong> (or click <strong>+</strong> and use host <code>127.0.0.1</code>, port <code>3306</code>, username <code>root</code>), then enter the root password you chose.</p></li>
-<li><h3>Load Northwind</h3>
-<p><a href="${MYSQL_SCRIPT}" download data-testid="download-mysql-northwind-mac">Download the MySQL Northwind script</a>. In Workbench choose <strong>File → Open SQL Script</strong>, pick the file and click the <strong>lightning bolt</strong> to run it all. Then click the refresh icon next to <strong>Schemas</strong>: <strong>northwind</strong> appears.</p></li>
-<li><h3>Run your first query</h3>
-<p>Open a new query tab (<kbd>Cmd</kbd> + <kbd>T</kbd>) and run:</p>
-${CMD('USE northwind;\nSELECT CompanyName, City, Country\nFROM Customers\nLIMIT 10;')}</li>
-</ol>`},
+<p>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to the message about the installer and click <strong>Open Anyway</strong>, then confirm. (The old shortcut of right-clicking and choosing <em>Open</em> no longer works since macOS Sequoia.)</p></details></li>
 
-  { id:'docker-mysql', tab:'🐬 MySQL with Docker', os:OS('Windows','Mac'), title:'MySQL with Docker',
+<li><h3>Check MySQL is running</h3>
+<p>Open <strong>Terminal</strong> (search for it with <kbd>Cmd</kbd> + <kbd>Space</kbd>) and run:</p>
+${CMD('sudo /usr/local/mysql/support-files/mysql.server status')}
+<p>Type your Mac's password when asked. You should see <strong>SUCCESS! MySQL running</strong>. If it says it isn't running, start it, and make it start whenever your Mac starts:</p>
+${CMD('sudo /usr/local/mysql/support-files/mysql.server start\nsudo launchctl load -w /Library/LaunchDaemons/com.oracle.oss.mysql.mysqld.plist')}
+<p>You can also start and stop MySQL in <strong>System Settings → MySQL</strong>, at the bottom of the list.</p></li>
+
+<li><h3>Load Northwind</h3>
+<p><a href="${MYSQL_SCRIPT}" download data-testid="download-mysql-northwind-mac">Download the MySQL Northwind script</a> and leave it in your <strong>Downloads</strong> folder. In Terminal, run:</p>
+${CMD('cd ~/Downloads\n/usr/local/mysql/bin/mysql -u root -p < MySQLNorthwindDatabase.sql')}
+<p>Type your MySQL root password when asked (nothing appears as you type). After a few seconds you're back at the prompt with no message: that means it worked. Northwind is loaded from the command line because the script contains commands, such as <code>DELIMITER</code>, that only MySQL's own command-line tool understands.</p></li>
+${MYSQL_VSCODE('localhost', 'Save as plaintext in settings, then type your root password (fine for a practice database on your own computer), or choose <em>Ask on connect</em>')}
+</ol>
+<details class="trouble"><summary>VS Code or Workbench says the server is offline, or "Can't connect to MySQL server"</summary>
+<p>MySQL isn't running: your username and password haven't been checked yet. Start it with the commands in step 2, or in System Settings → MySQL. To see whether anything is listening on MySQL's port:</p>
+${CMD('sudo lsof -iTCP:3306 -sTCP:LISTEN')}
+<p>If you installed MySQL with Homebrew instead, start it with <code>brew services start mysql</code>.</p></details>
+${MYSQL_TROUBLE}`},
+
+  { id:'docker-mysql', tab:'🐬 MySQL with Docker', os:OS('Windows','Mac'), title:'MySQL with Docker and VS Code',
     summary:'Runs MySQL inside Docker instead of installing the server. Works natively on Windows and on both kinds of Mac.',
     body:`
 <ol class="install-steps">
@@ -150,11 +208,11 @@ ${CMD('USE northwind;\nSELECT CompanyName, City, Country\nFROM Customers\nLIMIT 
 <li><h3>Start a MySQL container</h3>
 ${CMD('docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=Passw0rd2018 mysql:8.4')}
 <p>Check it's running with <code>docker ps</code>. The root password is <code>Passw0rd2018</code>.</p></li>
-<li><h3>Install MySQL Workbench and connect</h3>
-<p>Install <a href="https://dev.mysql.com/downloads/workbench/" target="_blank" rel="noopener">MySQL Workbench</a>. Click <strong>+</strong> next to <strong>MySQL Connections</strong>, use host <code>127.0.0.1</code>, port <code>3306</code> and username <code>root</code>, then click <strong>Test Connection</strong> and enter the password.</p></li>
-<li><h3>Load Northwind and run a query</h3>
-<p><a href="${MYSQL_SCRIPT}" download data-testid="download-mysql-northwind-docker">Download the MySQL Northwind script</a>, open it in Workbench (<strong>File → Open SQL Script</strong>) and run it with the lightning bolt. Then:</p>
-${CMD('USE northwind;\nSELECT CompanyName, City, Country\nFROM Customers\nLIMIT 10;')}</li>
+<li><h3>Load Northwind</h3>
+<p><a href="${MYSQL_SCRIPT}" download data-testid="download-mysql-northwind-docker">Download the MySQL Northwind script</a> and leave it in your <strong>Downloads</strong> folder. In a terminal, copy it into the container and run it there (these commands work in PowerShell, Command Prompt and a Mac's Terminal):</p>
+${CMD('cd Downloads\ndocker cp MySQLNorthwindDatabase.sql mysql:/tmp/northwind.sql\ndocker exec mysql sh -c "mysql -uroot -pPassw0rd2018 < /tmp/northwind.sql"')}
+<p>A warning about using a password on the command line is normal. Anything else that says <em>ERROR</em> means it didn't load.</p></li>
+${MYSQL_VSCODE('127.0.0.1', 'Save as plaintext in settings, then type <code>Passw0rd2018</code>')}
 <li><h3>Stopping and starting</h3>
 ${CMD('docker stop mysql\ndocker start mysql')}</li>
 </ol>`},
