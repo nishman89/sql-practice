@@ -58,6 +58,11 @@ describe('other guides and checks', () => {
   });
   test('there are six install guides, each with steps', () => { assert.equal(s.INSTALL_OPTIONS.length, 6); for (const o of s.INSTALL_OPTIONS) assert.ok(o.body && o.body.length > 200, o.id); });
   test('the capstone has a checklist', () => assert.ok(s.CAPSTONE_TASKS.length >= 10));
+  test('every capstone question has a checklist item, and exercises 3 and 4 are optional', () => {
+    const ids = s.CAPSTONE_TASKS.map(t => t[0]);
+    for (const [id, , optional] of s.CAPSTONE_TASKS.filter(t => /^\d+\.\d+$/.test(t[0]))) assert.equal(!!optional, /^[34]\./.test(id), `${id} optional?`);
+    for (const ex of ['3','4']) { const n = ids.filter(i => i.startsWith(ex + '.')).length; assert.ok(n >= 5, `exercise ${ex} has ${n} questions`); }
+  });
 });
 
 describe('house style', () => {

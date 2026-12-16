@@ -226,7 +226,7 @@ function renderERD(host, tables, {testPrefix='erd', positions, selected, onSelec
 /* ---------- Path progress ---------- */
 const FOUND = {
   intro:{need:'Read through, then press Got it, start learning (or Mark lesson as complete).', prog:()=>[P.introDone?1:0,1], label:'Read'},
-  capstone:{need:'Tick every task in the checklist when it\'s done (exercise 3 is optional).', prog:()=>{ const req=CAPSTONE_TASKS.filter(t=>!t[2]); return [req.filter(t=>(P.capstone||{})[t[0]]).length, req.length]; }, label:'Project'},
+  capstone:{need:'Tick every task in the checklist when it\'s done (exercises 3 and 4 are optional).', prog:()=>{ const req=CAPSTONE_TASKS.filter(t=>!t[2]); return [req.filter(t=>(P.capstone||{})[t[0]]).length, req.length]; }, label:'Project'},
   databases:{need:'Answer all three questions in Check yourself correctly.', prog:()=>[P.dbDone?1:0,1], label:'Intro and quiz'},
   flavours:{need:'Answer all three questions in Check yourself correctly.', prog:()=>[P.flavDone?1:0,1], label:'Intro and quiz'},
   erd:{need:'Answer all four questions in Check yourself correctly.', prog:()=>[P.quizDone?1:0,1], label:'Diagram and quiz'},
@@ -469,6 +469,8 @@ function drawInstall(){
 function drawCapstone(){
   const b=$('#capstoneBody'); if (!b.childElementCount) b.innerHTML=CAPSTONE_HTML;
   P.capstone=P.capstone||{};
+  // The advanced exercise moved from 3 to 4 when the stretch questions arrived: carry learners' ticks across, once
+  if (P.capVer!==2){ const c=P.capstone, moved={}; Object.keys(c).forEach(k=>{ if (/^3\.[1-5]$/.test(k)) moved['4'+k.slice(1)]=c[k]; else moved[k]=c[k]; }); P.capstone=moved; P.capVer=2; save(); }
   const ul=$('#capChecklist'); ul.innerHTML='';
   CAPSTONE_TASKS.forEach(([id,label,optional])=>{
     const cb=h('input',{type:'checkbox',id:`cap-${id}`,name:`capstone-${id}`,'data-testid':`capstone-task-${id.replace('.','-')}`,checked:!!P.capstone[id]});

@@ -57,7 +57,16 @@ test.describe('reference pages', () => {
   test('Meet Northwind shows the full database diagram', async ({ page }) => {
     await page.goto('#/lesson/map'); await expect(page.locator('#mapErd g.tbl')).toHaveCount(13);
   });
-  test('the capstone has its checklist', async ({ page }) => {
+  test('the capstone has its checklist, the stretch questions and the advanced exercise', async ({ page }) => {
     await page.goto('#/lesson/capstone'); await expect(id(page, 'capstone-checklist')).toBeVisible();
+    await expect(page.locator('h2', { hasText: 'Exercise 3: Stretch questions (optional)' })).toBeVisible();
+    await expect(page.locator('h2', { hasText: 'Exercise 4: Advanced topics (optional)' })).toBeVisible();
+    for (const q of ['3-1','3-11','4-1','4-5']) await expect(id(page, `capstone-q-${q}`)).toBeVisible();
+  });
+  test('ticks on the old advanced questions (3.x) move to exercise 4', async ({ page }) => {
+    // progress saved before the change: an advanced question ticked as 3.2
+    await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sqlPracticeLab.v1', JSON.stringify({ capstone: { '2.1': true, '3.2': true } })); sessionStorage.setItem('seeded', '1'); } });
+    await page.goto('#/lesson/capstone');
+    await expect(id(page, 'capstone-task-4-2')).toBeChecked(); await expect(id(page, 'capstone-task-3-2')).not.toBeChecked(); await expect(id(page, 'capstone-task-2-1')).toBeChecked();
   });
 });
