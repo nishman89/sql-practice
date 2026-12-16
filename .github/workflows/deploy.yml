@@ -96,14 +96,11 @@ jobs:
             echo "Report (after publishing): https://nishman89.github.io/sql-practice/test-report/ · unit tests: https://nishman89.github.io/sql-practice/test-report/unit-tests.txt"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  deploy:
-    name: Publish the site and the test report
+  package:
+    name: Package the site and the test report
     needs: test
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04   # pinned: Playwright 1.56 cannot install its browser on Ubuntu 26.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -146,11 +143,23 @@ jobs:
           name: test-report
           path: dist/test-report
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
+  # Deploying in its own job, after the upload has finished, avoids deploy-pages missing the artifact
+  # ("No artifacts named github-pages were found"), which happens when both run in the same job.
+  deploy:
+    name: Publish the site and the test report
+    needs: [test, package]
+    if: always() && needs.package.result == 'success'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Mark the run as failed if the tests failed
         if: needs.test.outputs.passed != 'true'
