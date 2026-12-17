@@ -15,15 +15,15 @@ const initSqlJs = require('sql.js/dist/sql-asm-memory-growth.js');
 const ctx = vm.createContext({ console, atob, btoa });
 vm.runInContext(
   read('src/engine.js') + '\n' + read('src/content/lessons.js') + '\n' + read('src/content/quizzes.js') + '\n' + read('src/content/dialects.js') + '\n' + read('src/content/intro.js') +
-  '\nglobalThis.X = { UNITS, LESSONS, PATH, QUIZZES, QUIZ_SETTINGS, DIALECTS, FLAVOURS_CHECK, MYDB_SEED, SCHOOL_SEED, runScript, compare, expected, addFns };',
+  '\nglobalThis.X = { UNITS, LESSONS, PATH, QUIZZES, QUIZ_SETTINGS, DIALECTS, FLAVOURS_CHECK, MYDB_SEED, LESSON_DBS, runScript, compare, expected, addFns };',
   ctx, { filename: 'content' });
-const { UNITS, LESSONS, QUIZZES, QUIZ_SETTINGS, DIALECTS, FLAVOURS_CHECK, MYDB_SEED, SCHOOL_SEED, runScript, compare, expected, addFns } = ctx.X;
+const { UNITS, LESSONS, QUIZZES, QUIZ_SETTINGS, DIALECTS, FLAVOURS_CHECK, MYDB_SEED, LESSON_DBS, runScript, compare, expected, addFns } = ctx.X;
 
 const SQL = await initSqlJs();
 const nwdb = new SQL.Database(fs.readFileSync(path.join(root, 'data/northwind.db')));
 addFns(nwdb);
 const makeMyDb = () => { const d = new SQL.Database(); addFns(d); d.exec(MYDB_SEED); return d; };
-const makeSchool = () => { const d = new SQL.Database(); addFns(d); d.exec(SCHOOL_SEED); return d; };
+const makeLocal = (k) => { const d = new SQL.Database(); addFns(d); d.exec(LESSON_DBS[k].seed); return d; };
 
 const errors = [], warnings = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
@@ -60,7 +60,7 @@ for (const u of UNITS) for (const id of u.lessons) {
     if (!L.learn) fail(id, 'a reading lesson needs "learn" content');
   } else if (!Array.isArray(L.ex) || !L.ex.length) { fail(id, 'needs at least one exercise in "ex" (or check questions in "check")'); continue; }
   if (!L.checkpoint && !L.learn) fail(id, 'needs "learn" content (or checkpoint: true)');
-  const db = L.db === 'mydb' ? makeMyDb() : L.db === 'school' ? makeSchool() : nwdb;   // lessons built on the Creating tables example get a fresh copy
+  const db = L.db === 'mydb' ? makeMyDb() : L.db && LESSON_DBS[L.db] ? makeLocal(L.db) : nwdb;   // lessons built on the Creating tables example get a fresh copy
   (L.ex || []).forEach((ex, i) => { exercises += checkTask(`${id}, exercise ${i + 1}`, ex, ['p', 'hint', 'sol'], db); });
   // Run the lesson's examples in order, as a learner would (one can rely on an earlier one), then undo them all
   db.run('SAVEPOINT ex');

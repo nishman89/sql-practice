@@ -29,7 +29,7 @@ test('Introduction to joins uses real student and course tables, with an ERD', a
   await page.goto('#/lesson/joinsintro');
   await expect(id(page, 'joins-erd')).toBeVisible();
   await expect(id(page, 'joins-erd').locator('svg')).toBeVisible();
-  await expect(id(page, 'lesson-school-note')).toBeVisible();
+  await expect(id(page, 'lesson-local-db-note')).toBeVisible();
   await expect(id(page, 'lesson-body')).not.toContainText('WITH');
   await id(page, 'run-example-1').click();
   const result = page.locator('[data-testid^="lesson-result-table"], [data-testid^="inline-result-1"] table').first();
@@ -75,4 +75,17 @@ test('Table aliases: a correct result without the aliases asked for is not accep
   await ed.fill('SELECT s.student_name, c.course_name FROM student s JOIN course c ON s.course_id = c.course_id;');
   await id(page, 'lesson-run').click();
   await expect(id(page, 'verdict')).toHaveAttribute('data-correct', 'true');
+});
+test('Introduction to subqueries uses real product and sale tables, with no WITH', async ({ page }) => {
+  await page.goto('#/path');
+  await page.evaluate(() => { const k='sqlPracticeLab.v1'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.drafts = { 'subintro:learn': "WITH product(name, category, price) AS (VALUES ('Tea','Drinks',3))\nSELECT * FROM product;", 'subintro:0': "WITH product(name) AS (VALUES ('Tea'))\nSELECT * FROM product;" }; localStorage.setItem(k, JSON.stringify(v)); });
+  await page.reload();
+  await page.goto('#/lesson/subintro');
+  await expect(id(page, 'subquery-erd').locator('svg')).toBeVisible();
+  await expect(id(page, 'lesson-local-db-note')).toContainText('product');
+  await expect(id(page, 'lesson-body')).not.toContainText('WITH');
+  const ed = page.locator('#lessonEditor textarea, [data-testid="lesson-editor-input"]').first();
+  await expect(ed).not.toHaveValue(/WITH/);
+  await id(page, 'tab-exercise-1').click();
+  await expect(ed).not.toHaveValue(/WITH/);
 });

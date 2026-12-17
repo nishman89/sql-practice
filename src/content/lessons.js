@@ -82,8 +82,20 @@ const MYDB_TABLES = `<div class="two-tables">
 </div>`;
 
 /* The made-up café tables used in Introduction to subqueries */
-const SHOP = "-- Set-up: two practice tables. Skip to the SELECT.\nWITH product(name, category, price) AS (VALUES\n    ('Tea', 'Drinks', 3),    ('Coffee', 'Drinks', 4),\n    ('Juice', 'Drinks', 6),  ('Biscuits', 'Food', 2),\n    ('Cake', 'Food', 5),     ('Soup', 'Food', 7)\n),\nsale(product, qty) AS (VALUES\n    ('Tea', 10), ('Cake', 4),\n    ('Tea', 2),  ('Juice', 1)\n)\n";
-const SHOP_START = SHOP + "-- Write your SELECT below, using product and sale\n";
+/* The café tables for Introduction to subqueries (db:'shop'). */
+const SHOP_SEED = "CREATE TABLE product (\n    product_id    INTEGER PRIMARY KEY,\n    product_name  TEXT NOT NULL,\n    category      TEXT NOT NULL,\n    price         REAL NOT NULL\n);\nCREATE TABLE sale (\n    sale_id     INTEGER PRIMARY KEY,\n    product_id  INTEGER NOT NULL,\n    quantity    INTEGER NOT NULL,\n    FOREIGN KEY (product_id) REFERENCES product(product_id)\n);\nINSERT INTO product VALUES (1, 'Tea', 'Drinks', 3), (2, 'Coffee', 'Drinks', 4), (3, 'Juice', 'Drinks', 6), (4, 'Biscuits', 'Food', 2), (5, 'Cake', 'Food', 5), (6, 'Soup', 'Food', 7);\nINSERT INTO sale VALUES (1, 1, 10), (2, 5, 4), (3, 1, 2), (4, 3, 1);";
+const SHOP_START = "-- Write your SELECT below, using the product and sale tables\n";
+/* Small practice databases some lessons use instead of Northwind (lesson.db). The app, the checker and the tests all read this. */
+const LESSON_DBS = {
+  school:{ seed:SCHOOL_SEED, note:'This lesson uses two small tables, <strong>student</strong> and <strong>course</strong>, linked by <code>course_id</code>. Every run starts from a fresh copy.',
+    model:[{name:'course', cols:[{name:'course_id',type:'INTEGER',pk:true,notnull:true},{name:'course_name',type:'TEXT',notnull:true}], fks:[]},
+           {name:'student', cols:[{name:'student_id',type:'INTEGER',pk:true,notnull:true},{name:'student_name',type:'TEXT',notnull:true},{name:'course_id',type:'INTEGER',fk:{}}], fks:[{table:'course',parent:'course',from:'course_id',to:'course_id'}]}],
+    label:'ERD of student and course: student.course_id is a foreign key to course.course_id' },
+  shop:{ seed:SHOP_SEED, note:'This lesson uses two small café tables, <strong>product</strong> and <strong>sale</strong>, linked by <code>product_id</code>. Every run starts from a fresh copy.',
+    model:[{name:'product', cols:[{name:'product_id',type:'INTEGER',pk:true,notnull:true},{name:'product_name',type:'TEXT',notnull:true},{name:'category',type:'TEXT',notnull:true},{name:'price',type:'REAL',notnull:true}], fks:[]},
+           {name:'sale', cols:[{name:'sale_id',type:'INTEGER',pk:true,notnull:true},{name:'product_id',type:'INTEGER',notnull:true,fk:{}},{name:'quantity',type:'INTEGER',notnull:true}], fks:[{table:'product',parent:'product',from:'product_id',to:'product_id'}]}],
+    label:'ERD of product and sale: sale.product_id is a foreign key to product.product_id' }
+};
 
 /* Creating tables: how the dialects differ (shown on the Creating tables page) */
 const BUILD_DIFF = () => [
@@ -943,15 +955,16 @@ ${SAME('Table aliases can be written with or without <code>AS</code> (<code>Prod
     ]},
 
   /* ===== Unit 5 ===== */
-  subintro:{title:'Introduction to subqueries', summary:'A query inside a query: what it returns, where it can go, and how the database works it out.', cmds:['(SELECT …)','IN','EXISTS','FROM (SELECT …) AS t'],
+  subintro:{title:'Introduction to subqueries', summary:'A query inside a query: what it returns, where it can go, and how the database works it out.', db:'shop', rollback:true, cmds:['(SELECT …)','IN','EXISTS','FROM (SELECT …) AS t'],
     learn:`
 <p>A <strong>subquery</strong> is a <code>SELECT</code> written inside another statement, in brackets. It lets you use the answer to one question inside another, in one go, without writing the first answer down.</p>
-<p>To see how they work, here's a tiny café:</p>
-${TIP('<strong>Don\'t worry about the <code>WITH</code> part.</strong> It\'s just a quick way of making these two temporary tables for this activity, so you can run the examples here. It\'s marked <em>Set-up</em> in every example: skip it and read the query underneath.')}
+<p>To see how they work, this lesson has its own two small tables for a café: <strong>product</strong>, with each product's category and price, and <strong>sale</strong>, with one row for each sale. Each sale's <code>product_id</code> says which product was sold:</p>
 <div class="two-tables">
-<table class="mini"><tr><th colspan="3">product</th></tr><tr><th>name</th><th>category</th><th>price</th></tr><tr><td>Tea</td><td>Drinks</td><td>3</td></tr><tr><td>Coffee</td><td>Drinks</td><td>4</td></tr><tr><td>Juice</td><td>Drinks</td><td>6</td></tr><tr><td>Biscuits</td><td>Food</td><td>2</td></tr><tr><td>Cake</td><td>Food</td><td>5</td></tr><tr><td>Soup</td><td>Food</td><td>7</td></tr></table>
-<table class="mini"><tr><th colspan="2">sale</th></tr><tr><th>product</th><th>qty</th></tr><tr><td>Tea</td><td>10</td></tr><tr><td>Cake</td><td>4</td></tr><tr><td>Tea</td><td>2</td></tr><tr><td>Juice</td><td>1</td></tr></table>
+<table class="mini"><tr><th colspan="4">product</th></tr><tr><th>product_id</th><th>product_name</th><th>category</th><th>price</th></tr><tr><td>1</td><td>Tea</td><td>Drinks</td><td>3</td></tr><tr><td>2</td><td>Coffee</td><td>Drinks</td><td>4</td></tr><tr><td>3</td><td>Juice</td><td>Drinks</td><td>6</td></tr><tr><td>4</td><td>Biscuits</td><td>Food</td><td>2</td></tr><tr><td>5</td><td>Cake</td><td>Food</td><td>5</td></tr><tr><td>6</td><td>Soup</td><td>Food</td><td>7</td></tr></table>
+<table class="mini"><tr><th colspan="3">sale</th></tr><tr><th>sale_id</th><th>product_id</th><th>quantity</th></tr><tr><td>1</td><td>1</td><td>10</td></tr><tr><td>2</td><td>5</td><td>4</td></tr><tr><td>3</td><td>1</td><td>2</td></tr><tr><td>4</td><td>3</td><td>1</td></tr></table>
 </div>
+<figure class="erd-fig school-erd" data-testid="subquery-erd"><div data-erd="shop"></div><figcaption>One product has zero or many sales, and each sale is for exactly one product. <code>sale.product_id</code> is the foreign key that links them.</figcaption></figure>
+<p>Tea has sold twice, Cake and Juice once each, and Coffee, Biscuits and Soup not at all. Every example below runs on these two tables, so press <strong>Run this</strong> on any of them.</p>
 <h3>Inside out</h3>
 <p>Which products cost more than the average? You'd need the average first, then compare each price with it. A subquery does both:</p>
 <div class="sq-flow" role="img" aria-label="Step 1: the inner query works out the average price, 4.5. Step 2: the outer query keeps the products priced above 4.5: Juice, Cake and Soup.">
@@ -959,49 +972,61 @@ ${TIP('<strong>Don\'t worry about the <code>WITH</code> part.</strong> It\'s jus
   <div class="sq-arrow" aria-hidden="true">→</div>
   <div class="sq-value"><span>answer</span><b>4.5</b></div>
   <div class="sq-arrow" aria-hidden="true">→</div>
-  <div class="sq-box sq-outer"><span class="sq-n">2</span><div><b>The outer query uses the answer</b><code>SELECT name FROM product WHERE price &gt; 4.5</code><em>Juice, Cake, Soup</em></div></div>
+  <div class="sq-box sq-outer"><span class="sq-n">2</span><div><b>The outer query uses the answer</b><code>SELECT product_name FROM product WHERE price &gt; 4.5</code><em>Juice, Cake, Soup</em></div></div>
 </div>
-${C(SHOP + "SELECT name, price\nFROM product\nWHERE price > (SELECT AVG(price) FROM product);")}
+${C("SELECT product_name, price\nFROM product\nWHERE price > (SELECT AVG(price) FROM product);")}
 ${TIP('<strong>A good habit:</strong> when a subquery confuses you, run the inner query on its own first and look at what it returns. Here, that\'s <code>SELECT AVG(price) FROM product</code>, which gives 4.5.')}
 <h3>What a subquery can return</h3>
 <p>What you can do with a subquery depends on the shape of its answer:</p>
 <table class="mini"><tr><th>It returns</th><th>Called</th><th>Use it</th><th>Example</th></tr>
 <tr><td>One value (one row, one column)</td><td>A scalar subquery</td><td>With <code>=</code>, <code>&gt;</code>, <code>&lt;</code>, or as a column in <code>SELECT</code></td><td><code>(SELECT AVG(price) FROM product)</code></td></tr>
-<tr><td>A list (one column, many rows)</td><td>A list subquery</td><td>With <code>IN</code> or <code>NOT IN</code></td><td><code>(SELECT product FROM sale)</code></td></tr>
+<tr><td>A list (one column, many rows)</td><td>A list subquery</td><td>With <code>IN</code> or <code>NOT IN</code></td><td><code>(SELECT product_id FROM sale)</code></td></tr>
 <tr><td>A table (many columns and rows)</td><td>A derived table</td><td>In <code>FROM</code>, with a name</td><td><code>(SELECT category, AVG(price) …) AS c</code></td></tr></table>
 <h3>Where a subquery can go</h3>
 <div class="sq-places">
   <div class="sq-place"><b>In WHERE</b><span>To filter rows using an answer worked out from data</span><code>WHERE price &gt; (SELECT AVG(price) …)</code></div>
-  <div class="sq-place"><b>In SELECT</b><span>To add a calculated column to every row</span><code>SELECT name, (SELECT MAX(price) …)</code></div>
+  <div class="sq-place"><b>In SELECT</b><span>To add a calculated column to every row</span><code>SELECT product_name, (SELECT MAX(price) …)</code></div>
   <div class="sq-place"><b>In FROM</b><span>To use a query's result as if it were a table</span><code>FROM (SELECT …) AS t</code></div>
 </div>
 <h3>A list, with IN</h3>
-<p>Which products have sold at least once? The inner query lists every product in <code>sale</code>; <code>IN</code> keeps the products on that list:</p>
-${C(SHOP + "SELECT name\nFROM product\nWHERE name IN (SELECT product FROM sale);")}
-<p>Turn it round with <code>NOT IN</code> to find products that have never sold:</p>
-${C(SHOP + "SELECT name\nFROM product\nWHERE name NOT IN (SELECT product FROM sale);")}
+<p>Which products have sold at least once? Start by running the inner query on its own. It gives the <code>product_id</code> of every sale:</p>
+${C("SELECT product_id\nFROM sale;")}
+<p>That's a list of numbers: 1, 5, 1 and 3 (Tea sold twice, so 1 appears twice). You could copy them into the query by hand with <code>IN</code>, which keeps any row whose value is in the list:</p>
+${C("SELECT product_name\nFROM product\nWHERE product_id IN (1, 5, 1, 3);")}
+<p>That works today, but the numbers are typed in. As soon as the café makes another sale, the list is out of date. Instead, put the inner query where the numbers were, just as you did with the average price. The database works out the list each time the query runs:</p>
+<div class="sq-flow" role="img" aria-label="Step 1: the inner query lists the product_id of every sale: 1, 5, 1, 3. Step 2: the outer query keeps the products whose product_id is in that list: Tea, Juice and Cake.">
+  <div class="sq-box sq-inner"><span class="sq-n">1</span><div><b>The inner query runs first</b><code>SELECT product_id FROM sale</code></div></div>
+  <div class="sq-arrow" aria-hidden="true">→</div>
+  <div class="sq-value"><span>answer</span><b>1, 5, 1, 3</b></div>
+  <div class="sq-arrow" aria-hidden="true">→</div>
+  <div class="sq-box sq-outer"><span class="sq-n">2</span><div><b>The outer query uses the list</b><code>SELECT product_name FROM product WHERE product_id IN (1, 5, 1, 3)</code><em>Tea, Juice, Cake</em></div></div>
+</div>
+${C("SELECT product_name\nFROM product\nWHERE product_id IN (SELECT product_id FROM sale);")}
+<p>Tea is only listed once in the result, even though 1 is in the list twice. <code>IN</code> just asks "is this value somewhere in the list?"</p>
+<p>Turn it round with <code>NOT IN</code> to find the products whose <code>product_id</code> is <em>not</em> in the list. Those are the products that have never sold:</p>
+${C("SELECT product_name\nFROM product\nWHERE product_id NOT IN (SELECT product_id FROM sale);")}
 <h3>One value, as a column</h3>
 <p>A scalar subquery in <code>SELECT</code> adds the same answer to every row, so you can compare each row with it:</p>
-${C(SHOP + "SELECT name, price,\n       (SELECT MAX(price) FROM product) AS top_price,\n       (SELECT MAX(price) FROM product) - price AS cheaper_by\nFROM product;")}
+${C("SELECT product_name, price,\n       (SELECT MAX(price) FROM product) AS top_price,\n       (SELECT MAX(price) FROM product) - price AS cheaper_by\nFROM product;")}
 <h3>A table, in FROM</h3>
 <p>A subquery in <code>FROM</code> works like a temporary table. Here it works out each category's average, then the outer query filters those averages:</p>
-${C(SHOP + "SELECT category, avg_price\nFROM (\n    SELECT category, AVG(price) AS avg_price\n    FROM product\n    GROUP BY category\n) AS averages\nWHERE avg_price > 4.5;")}
+${C("SELECT category, avg_price\nFROM (\n    SELECT category, AVG(price) AS avg_price\n    FROM product\n    GROUP BY category\n) AS averages\nWHERE avg_price > 4.5;")}
 <h3>Correlated subqueries</h3>
 <p>So far each inner query runs once. A <strong>correlated</strong> subquery refers to the outer row, so it's worked out again for every row. Which products cost more than the average <em>of their own category</em>?</p>
-${C(SHOP + "SELECT p.name, p.category, p.price\nFROM product p\nWHERE p.price > (\n    SELECT AVG(price)\n    FROM product\n    WHERE category = p.category\n);")}
+${C("SELECT p.product_name, p.category, p.price\nFROM product p\nWHERE p.price > (\n    SELECT AVG(price)\n    FROM product\n    WHERE category = p.category\n);")}
 <p>For Tea, the inner query averages the Drinks (4.33); for Cake, the Food (4.67). The <code>p.category</code> inside the brackets is what links the two.</p>
 <p><code>EXISTS</code> is the most common correlated subquery. It's true if the inner query finds at least one row:</p>
-${C(SHOP + "SELECT p.name\nFROM product p\nWHERE EXISTS (\n    SELECT 1 FROM sale s WHERE s.product = p.name\n);")}
+${C("SELECT p.product_name\nFROM product p\nWHERE EXISTS (\n    SELECT 1 FROM sale s WHERE s.product_id = p.product_id\n);")}
 <h3>Subquery or join?</h3>
 <p>Many questions can be answered either way. Use whichever reads more like the question: "products that appear in sales" reads naturally as <code>IN</code> or <code>EXISTS</code>; "each product with its sales" reads as a <code>JOIN</code>. The next three lessons look at each kind of subquery in detail, on Northwind.</p>
 ${SAME('Subqueries work the same in all three. The one difference: MySQL and T-SQL insist on a name for a subquery in <code>FROM</code> (<code>AS averages</code>), so always give one.')}`,
     ex:[
-      {p:'Which products are cheaper than the average price? Show their name and price.', hint:'WHERE price < (SELECT AVG(price) FROM product)', starter:SHOP_START, sol:SHOP + "SELECT name, price\nFROM product\nWHERE price < (SELECT AVG(price) FROM product);"},
-      {p:'Using IN, list the names of products that have sold at least once.', hint:'WHERE name IN (SELECT product FROM sale)', starter:SHOP_START, sol:SHOP + "SELECT name\nFROM product\nWHERE name IN (SELECT product FROM sale);"},
-      {p:'Which products have never sold? Show their names.', hint:'NOT IN, or NOT EXISTS, with sale.', starter:SHOP_START, sol:SHOP + "SELECT name\nFROM product\nWHERE name NOT IN (SELECT product FROM sale);"},
-      {p:'Show each product\'s name and price, with the lowest price in the café next to it as a column.', hint:'(SELECT MIN(price) FROM product) in the SELECT list.', starter:SHOP_START, sol:SHOP + "SELECT name, price, (SELECT MIN(price) FROM product) AS lowest_price\nFROM product;"},
-      {p:'Using a subquery in FROM, work out each category\'s average price, then show only the categories whose average is above 4.5.', hint:'FROM (SELECT category, AVG(price) AS avg_price FROM product GROUP BY category) AS averages WHERE avg_price > 4.5', starter:SHOP_START, sol:SHOP + "SELECT category, avg_price\nFROM (\n    SELECT category, AVG(price) AS avg_price\n    FROM product\n    GROUP BY category\n) AS averages\nWHERE avg_price > 4.5;"},
-      {p:'Which products cost more than the average price of their own category? Show the name, category and price.', hint:'A correlated subquery: WHERE p.price > (SELECT AVG(price) FROM product WHERE category = p.category)', starter:SHOP_START, sol:SHOP + "SELECT p.name, p.category, p.price\nFROM product p\nWHERE p.price > (\n    SELECT AVG(price) FROM product WHERE category = p.category\n);"}
+      {p:'Which products are cheaper than the average price? Show their name and price.', hint:'WHERE price < (SELECT AVG(price) FROM product)', starter:SHOP_START, sol:"SELECT product_name, price\nFROM product\nWHERE price < (SELECT AVG(price) FROM product);"},
+      {p:'Using IN, list the names of products that have sold at least once.', hint:'WHERE product_id IN (SELECT product_id FROM sale)', starter:SHOP_START, sol:"SELECT product_name\nFROM product\nWHERE product_id IN (SELECT product_id FROM sale);"},
+      {p:'Which products have never sold? Show their names.', hint:'NOT IN, or NOT EXISTS, with sale.', starter:SHOP_START, sol:"SELECT product_name\nFROM product\nWHERE product_id NOT IN (SELECT product_id FROM sale);"},
+      {p:'Show each product\'s name and price, with the lowest price in the café next to it as a column.', hint:'(SELECT MIN(price) FROM product) in the SELECT list.', starter:SHOP_START, sol:"SELECT product_name, price, (SELECT MIN(price) FROM product) AS lowest_price\nFROM product;"},
+      {p:'Using a subquery in FROM, work out each category\'s average price, then show only the categories whose average is above 4.5.', hint:'FROM (SELECT category, AVG(price) AS avg_price FROM product GROUP BY category) AS averages WHERE avg_price > 4.5', starter:SHOP_START, sol:"SELECT category, avg_price\nFROM (\n    SELECT category, AVG(price) AS avg_price\n    FROM product\n    GROUP BY category\n) AS averages\nWHERE avg_price > 4.5;"},
+      {p:'Which products cost more than the average price of their own category? Show the name, category and price.', hint:'A correlated subquery: WHERE p.price > (SELECT AVG(price) FROM product WHERE category = p.category)', starter:SHOP_START, sol:"SELECT p.product_name, p.category, p.price\nFROM product p\nWHERE p.price > (\n    SELECT AVG(price) FROM product WHERE category = p.category\n);"}
     ]},
 
   subwhere:{title:'Subqueries in WHERE', summary:'Filter using a value or a list worked out by another query.', cmds:['(SELECT …)','IN','NOT IN'],

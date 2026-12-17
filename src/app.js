@@ -10,10 +10,10 @@ const store = {
   write(d){ try { localStorage.setItem(this.key, JSON.stringify(d)); } catch(e){} }
 };
 const P = Object.assign({ buildStep:0, buildDone:{}, exDone:{}, drafts:{}, tab:{}, quiz:{}, quizzes:{}, mapTables:[], sandbox:null, theme:null }, store.read());
-// Introduction to joins used to build its tables with WITH; drop any saved queries from that version so the new tables show
+// Introduction to joins and Introduction to subqueries used to build their tables with WITH; drop any saved queries from that version so the new tables show
 // It also had five exercises: anyone who solved them all keeps the lesson ticked
 if ([0,1,2,3,4].every(i=>P.exDone['joinsintro.'+i])){ (P.markedDone=P.markedDone||{}).joinsintro=true; [0,1,2,3,4].forEach(i=>delete P.exDone['joinsintro.'+i]); }
-for (const k of Object.keys(P.drafts||{})) if (/^(joinsintro|innerjoin|leftjoin):/.test(k) && /\bWITH\s+(student|course)\b/i.test(P.drafts[k])) delete P.drafts[k];
+for (const k of Object.keys(P.drafts||{})) if (/^(joinsintro|innerjoin|leftjoin|subintro):/.test(k) && /\bWITH\s+(student|course|product)\b/i.test(P.drafts[k])) delete P.drafts[k];
 const save = () => store.write(P);
 
 /* ---------- Header, footer and back-to-top (shared look with the ISTQB study site) ---------- */
@@ -28,10 +28,10 @@ function freshNorthwind(){ if (nw) nw.close(); nw=new SQL.Database(b64ToBytes(NW
 /* The Customers and Orders tables from Creating tables, for the lessons that build on them (db:'mydb'). Runs are always rolled back. */
 let my;
 function freshMyDb(){ if (my) my.close(); my=new SQL.Database(); addFns(my); my.exec(MYDB_SEED); }
-/* The student and course tables for Introduction to joins (db:'school'). */
-let school;
-function freshSchool(){ if (school) school.close(); school=new SQL.Database(); addFns(school); school.exec(SCHOOL_SEED); }
-const lessonDb = () => ({mydb:my, school})[LESSONS[curLesson].db] || nw;
+/* Small practice databases from LESSON_DBS (student/course, the café...), one per lesson.db. Runs are always rolled back. */
+const localDbs={};
+function freshLocalDbs(){ for (const [k,d] of Object.entries(LESSON_DBS)){ if (localDbs[k]) localDbs[k].close(); localDbs[k]=new SQL.Database(); addFns(localDbs[k]); localDbs[k].exec(d.seed); } }
+const lessonDb = () => { const k=LESSONS[curLesson].db; return k==='mydb' ? my : localDbs[k] || nw; };
 function freshSandbox(bytes){ if (sb) sb.close(); sb = bytes ? new SQL.Database(bytes) : new SQL.Database(); addFns(sb); }
 function persistSandbox(){ try { P.sandbox = bytesToB64(sb.export()); addFns(sb); save(); } catch(e){} }
 
@@ -618,10 +618,6 @@ const QUIZ_MODEL = [
   {name:'Teams', cols:[{name:'team_id',type:'INTEGER',pk:true,notnull:true},{name:'team_name',type:'TEXT',notnull:true},{name:'city',type:'TEXT'}], fks:[]},
   {name:'Players', cols:[{name:'player_id',type:'INTEGER',pk:true,notnull:true},{name:'player_name',type:'TEXT',notnull:true},{name:'team_id',type:'INTEGER',notnull:true,fk:{}}], fks:[{table:'Teams',parent:'Teams',from:'team_id',to:'team_id'}]}
 ];
-const SCHOOL_MODEL = [
-  {name:'course', cols:[{name:'course_id',type:'INTEGER',pk:true,notnull:true},{name:'course_name',type:'TEXT',notnull:true}], fks:[]},
-  {name:'student', cols:[{name:'student_id',type:'INTEGER',pk:true,notnull:true},{name:'student_name',type:'TEXT',notnull:true},{name:'course_id',type:'INTEGER',fk:{}}], fks:[{table:'course',parent:'course',from:'course_id',to:'course_id'}]}
-];
 const LESSON_MODEL = [
   {name:'Customers', cols:[{name:'customer_id',type:'INTEGER',pk:true,notnull:true},{name:'customer_name',type:'TEXT',notnull:true},{name:'height',type:'REAL'},{name:'is_happy',type:'INTEGER'}], fks:[]},
   {name:'Orders', cols:[{name:'order_id',type:'INTEGER',pk:true,notnull:true},{name:'order_number',type:'INTEGER',notnull:true},{name:'customer_id',type:'INTEGER',fk:{}}], fks:[{table:'Customers',parent:'Customers',from:'customer_id',to:'customer_id'}]}
@@ -866,7 +862,7 @@ function openLesson(id){
   $('#lTitle').textContent=L.title; $('#lSummary').textContent=L.summary;
   // The Northwind table buttons and ERD only appear once Northwind has been introduced (Meet Northwind, Unit 2)
   const beforeNorthwind = PATH.findIndex(x=>x.id===id) < PATH.findIndex(x=>x.id==='map');
-  $('#lStrip').hidden = !!L.db || beforeNorthwind; $('#lMyDb').hidden = L.db!=='mydb'; $('#lSchool').hidden = L.db!=='school';
+  $('#lStrip').hidden = !!L.db || beforeNorthwind; $('#lMyDb').hidden = L.db!=='mydb'; const ld=$('#lLocal'), info=LESSON_DBS[L.db]; ld.hidden=!info; if (info) ld.innerHTML=info.note;
   const unit=UNITS.find(u=>u.lessons.includes(id)), aud=$('#lAudience');
   aud.hidden=!unit?.audience; if (unit?.audience) aud.innerHTML=`<b>${unit.audience}.</b> This lesson is part of <strong>${unit.title}</strong>, which goes beyond everyday querying and is aimed at data engineers. If that isn't your role, it's optional.`;
   const mw=$('[data-mydb-when]'); if (mw) mw.textContent = PATH.findIndex(x=>x.id===id) < PATH.findIndex(x=>x.id==='build') ? "you'll build in" : 'from';
@@ -904,7 +900,7 @@ function renderLessonBody(){
       const names=want.map(w=>w[0]);
       const part=want.map(([t,cs])=>{ const T=nwModel.find(x=>x.name===t)||{cols:[],fks:[]}; return {name:t, cols:cs.map(c=>({...(T.cols.find(x=>x.name===c)||{name:c,type:''})})), fks:T.fks.filter(f=>names.includes(f.parent) && cs.includes(f.from))}; });
       renderERD(el, part, {testPrefix:'nwpart'+(i+1), maxScale:1.2, label:'Part of the Northwind ERD: '+part.flatMap(t=>t.fks.map(f=>`${t.name}.${f.from} links to ${f.parent}.${f.to}`)).join('; ')}); });
-    $$('[data-erd="school"]',body).forEach(el=>renderERD(el, SCHOOL_MODEL, {testPrefix:'school', maxScale:1.7, label:'ERD of student and course: student.course_id is a foreign key to course.course_id'}));
+    $$('[data-erd]',body).forEach(el=>{ const d=LESSON_DBS[el.dataset.erd]; if (d) renderERD(el, d.model, {testPrefix:el.dataset.erd, maxScale:1.7, label:d.label}); });
     $$('pre.ex',body).forEach((pre,n)=>{
       const sql=pre.textContent; const wrap=h('div',{class:'example','data-testid':`example-${n+1}`}); pre.replaceWith(wrap); wrap.append(pre);
       if (pre.hasAttribute('data-norun')){ wrap.classList.add('readonly'); wrap.prepend(h('span',{class:'tag'}, pre.dataset.label || 'Try this in your own database')); }
@@ -1036,7 +1032,7 @@ new ResizeObserver(setMast).observe($('.mast'));
 async function boot(){
   try { SQL = await initSqlJs({}); }
   catch(e){ $('#boot').innerHTML='<div><p><strong>The database engine didn\'t start.</strong></p><p>Reload the page to try again.</p></div>'; return; }
-  freshNorthwind(); freshMyDb(); freshSchool();
+  freshNorthwind(); freshMyDb(); freshLocalDbs();
   if (P.sandbox){ try { freshSandbox(b64ToBytes(P.sandbox)); } catch(e){ freshSandbox(); } } else freshSandbox();
   $('#boot').remove();
   drawLesson();

@@ -29,7 +29,7 @@ describe('exercises', () => {
       assert.ok(e.p && /[.?)]$/.test(e.p.trim()), 'the task should be a full sentence');
       assert.ok(e.hint, 'needs a hint');
       if (L.db === 'mydb'){ const d = s.mydb(); const r = s.runScript(d, e.sol, 'mydb'); assert.equal(r.error, null, r.error && r.error.message); }
-      else if (L.db === 'school'){ const r = s.runScript(s.school(), e.sol, 'mydb'); assert.equal(r.error, null, r.error && r.error.message); assert.ok(r.results.length, 'should return a result'); }
+      else if (L.db){ const r = s.runScript(s.local(L.db), e.sol, 'mydb'); assert.equal(r.error, null, r.error && r.error.message); assert.ok(r.results.length, 'should return a result'); }
       else { const r = s.runScript(nw, e.sol, 'nw'); assert.equal(r.error, null, r.error && r.error.message); assert.ok(r.results.length, 'should return a result'); }
     });
   });
