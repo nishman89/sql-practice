@@ -143,7 +143,7 @@ function friendlyError(msg, mode){
     return tables ? `There's no table called ${t}. Northwind's tables are ${tables}.` : `There's no table called ${t} yet. Check the spelling, or create it first.`; }
   if (/no such column: (.+)/i.test(msg)){ const c=msg.match(/no such column: (.+)/i)[1];
     return `There's no column called ${c} in the tables you're selecting from. Check the spelling and the table in FROM. Text values need single quotes ('London'), otherwise SQL reads them as column names.`; }
-  if (/ambiguous column name: (.+)/i.test(msg)) return `More than one table in your query has a column called ${msg.match(/ambiguous column name: (.+)/i)[1]}. Prefix it with the table name or alias, for example o.CustomerID.`;
+  if (/ambiguous column name: (.+)/i.test(msg)) { const col=msg.match(/ambiguous column name: (.+)/i)[1].trim(); return `More than one table in your query has a column called ${col}. Say which table you mean by putting the table name or its alias in front, for example table.${col} or t.${col}.`; }
   if (/FOREIGN KEY constraint failed/i.test(msg)) return 'The foreign key blocked this change. You referred to a row in the parent table that doesn\'t exist, or tried to delete a row that other rows still point to.';
   if (/UNIQUE constraint failed/i.test(msg)) return 'That primary key value already exists. Each row needs a unique key.';
   if (/NOT NULL constraint failed: (.+)/i.test(msg)) return `${msg.match(/NOT NULL constraint failed: (.+)/i)[1]} is NOT NULL, so you must give it a value.`;

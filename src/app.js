@@ -961,6 +961,8 @@ function runLesson(){
   let v;
   if (!last) v={ok:false,msg:'Run a SELECT query so there\'s a result to check.'};
   else { try { v=compare(lessonDb(),ex,last); } catch(e){ v={ok:false,msg:'Couldn\'t check this answer.',tip:e.message}; } }
+  // Some exercises are about how the query is written (e.g. using aliases), not just its result
+  if (v && v.ok && ex.needs){ const miss=ex.needs.find(n=>!new RegExp(n.re,'i').test(lEd.value)); if (miss) v={ok:false, msg:'Right result, but not written the way the task asks.', tip:miss.msg}; }
   const box=h('div',{class:'verdict '+(v.ok?'good':'bad'),role:'status','data-testid':'verdict','data-correct':String(v.ok)});
   if (v.ok){
     const was=lessonDone(curLesson);

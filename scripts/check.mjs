@@ -37,6 +37,7 @@ function checkTask(where, t, fields, db = nwdb) {
   try { exp = expected(db, t); } catch (e) { fail(where, `the model answer gives an error: ${e.message}`); return 0; }
   if (!exp.values.length) warn(where, 'the model answer returns no rows, so any query returning no rows would be marked correct');
   if (t.ordered && t.ordered.some((i) => i >= exp.columns.length)) fail(where, `"ordered" refers to a column that doesn't exist (the answer has ${exp.columns.length})`);
+  for (const n of t.needs || []) { if (!n.re || !n.msg) fail(where, '"needs" entries need re and msg'); else if (!new RegExp(n.re, 'i').test(t.sol)) fail(where, `the model answer doesn't pass its own "needs" rule: ${n.msg}`); }
   const self = compare(db, t, exp);
   if (!self.ok) fail(where, `the model answer doesn't match itself: ${self.msg}`);
   return 1;

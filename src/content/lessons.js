@@ -98,7 +98,7 @@ const UNITS = [
   {id:'u1', title:'Foundations', blurb:'How this site works, what a database is, the flavours of SQL, database diagrams, data types and the kinds of SQL command. Then build your own tables, add, change and remove data, and learn how to design tables well with normalisation.', lessons:['intro','databases','flavours','erd','datatypes','sqlcommands','build','keys','changedata','normal']},
   {id:'u2', title:'Introduction to querying', blurb:'Meet Northwind, the database the rest of the course uses, then choose the columns and rows you need, and sort, trim, search and calculate.', lessons:['map','select','operators','sorting','distinct','wildcards','concat','arithmetic','cp1']},
   {id:'u3', title:'Summarising data', blurb:'Turn hundreds of rows into totals, averages and counts, and deal with missing values.', lessons:['aggregates','groupby','having','nulls','cp2']},
-  {id:'u4', title:'Combining tables', blurb:'Use the keys from the ERD to pull data from several tables at once.', lessons:['joinsintro','innerjoin','leftjoin','multijoin','cp3']},
+  {id:'u4', title:'Combining tables', blurb:'Use the keys from the ERD to pull data from several tables at once.', lessons:['joinsintro','aliases','innerjoin','leftjoin','multijoin','cp3']},
   {id:'u5', title:'Subqueries', blurb:'Feed the result of one query into another.', lessons:['subintro','subwhere','subfrom','exists','cp4']},
   {id:'u6', title:'Going further', blurb:'Conditional logic, dates and text, indexes for faster searches, and saving SQL in the database as views and stored procedures.', lessons:['case','datesstrings','indexes','views','procedures']},
   {id:'u7', title:'Advanced topics', audience:'For data engineers', blurb:'Window functions, statistics, WITH, temporary tables, pivoting and making queries fast. These go beyond everyday querying and are aimed at data engineers; if that isn\'t your role, they\'re optional.', lessons:['windows','ranking','leadlag','frames','stats','cte','temptables','pivot','performance','cp5']},
@@ -429,7 +429,7 @@ ${C("SELECT COUNT(*) AS 'Number of Customers'\nFROM Customers\nWHERE City = 'Par
 ${C("SELECT CompanyName AS Company, City AS Town\nFROM Customers;")}
 <p><strong>Tables can have aliases too.</strong> A table alias is a short name for a table, given in <code>FROM</code>, which you then put in front of its columns. It saves typing, and becomes really useful once a query uses more than one table.</p>
 ${C("SELECT c.CompanyName, c.City\nFROM Customers AS c\nWHERE c.Country = 'France';")}
-<p>You’ll use table aliases properly in <a href="#/lesson/multijoin">Table aliases and multiple joins</a>, in Unit 4.</p>
+<p>You’ll use table aliases properly in <a href="#/lesson/aliases">Table aliases</a>, in Unit 4.</p>
 <p>If the alias has a space, put it in quotes. <code>AS</code> itself is optional (<code>City Town</code> works too), but writing it makes the query easier to read:</p>
 ${C("SELECT CompanyName AS 'Company Name',\n       City Town\nFROM Customers;")}
 <p><strong>Where can you use an alias?</strong> Look at the diagram above. <code>ORDER BY</code> runs after <code>SELECT</code>, so it can use an alias (you'll see this in <a href="#/lesson/sorting">Sorting data</a>). <code>WHERE</code> runs <em>before</em> <code>SELECT</code>, so in MySQL and SQL Server the alias doesn't exist yet and <code>WHERE</code> can't use it. SQLite is more relaxed and allows it, but don't rely on that: in <code>WHERE</code>, use the column itself.</p>
@@ -845,12 +845,55 @@ INNER JOIN Customers ON Orders.CustomerID = Customers.CustomerID;</pre>
 <p>An order can contain many products, and a product can be on many orders. Neither table can hold that on its own, so <code>Order Details</code> sits in the middle with a foreign key to each: <code>OrderID</code> and <code>ProductID</code>. To get from an order to the names of its products, you go through the middle table, which takes two joins.</p>
 ${TIP('You can see the whole Northwind ERD at any time. Press <strong>Show Northwind ERD</strong> next to the editor in the Northwind lessons, or open <a href="#/map">Meet Northwind</a>.')}`, reading:true},
 
+  aliases:{title:'Table aliases', summary:'Say which table a column comes from, and give tables short names so joins are easier to read.', cmds:['table.column','FROM student AS s'], db:'school', rollback:true,
+    learn:`
+<p>Once a query uses two tables, the database has to know which table each column comes from. Most of the time it can work that out, because the column name only appears in one table. But look at the ERD from <a href="#/lesson/joinsintro">Introduction to joins</a>: <code>course_id</code> is in <strong>both</strong> tables.</p>
+<figure class="erd-fig school-erd" data-testid="aliases-erd"><div data-erd="school"></div><figcaption><code>course_id</code> appears in student (the foreign key) and in course (the primary key).</figcaption></figure>
+<h3>The problem: ambiguous columns</h3>
+<p>Ask for <code>course_id</code> on its own and the database doesn't know which one you mean, so it stops with an error. Press <strong>Run this</strong> to see it:</p>
+${CERR("SELECT student_name, course_id\nFROM student\nINNER JOIN course ON student.course_id = course.course_id;")}
+<p>The error says the column is <em>ambiguous</em>: it could mean more than one thing. The database never guesses.</p>
+<h3>The fix: say which table</h3>
+<p>Put the table name and a dot in front of the column: <code>table.column</code>. Now there's only one thing it can mean:</p>
+${C("SELECT student.student_name, course.course_id\nFROM student\nINNER JOIN course ON student.course_id = course.course_id;")}
+<p>This works, but writing <code>student.</code> and <code>course.</code> again and again makes queries long, and with longer table names it gets worse.</p>
+<h3>Table aliases: a short name for a table</h3>
+<p>A <strong>table alias</strong> is a short name you give a table in <code>FROM</code> or <code>JOIN</code>. You then use it in front of that table's columns everywhere else in the query. Here, <code>s</code> stands for student and <code>c</code> for course:</p>
+${C("SELECT s.student_name, c.course_name\nFROM student AS s\nINNER JOIN course AS c ON s.course_id = c.course_id;")}
+<p>It returns exactly the same rows as writing the full table names. The alias only lasts for this one query. It doesn't rename the table.</p>
+${TIP('It looks odd that <code>s.student_name</code> comes <em>before</em> <code>FROM student AS s</code>. The database reads the whole query before it runs it, so it\'s fine to use an alias in <code>SELECT</code> before it\'s been given in <code>FROM</code>.')}
+<p>Once you've given a table an alias, use the alias. The full table name no longer works in that query:</p>
+${CERR("SELECT student.student_name, c.course_name\nFROM student AS s\nINNER JOIN course AS c ON s.course_id = c.course_id;")}
+<h3>Why it matters which table you pick</h3>
+<p>In an inner join, <code>s.course_id</code> and <code>c.course_id</code> always hold the same value, because that's how the rows were matched. In an outer join they don't. Starting from course, the Data course has no students, so <code>s.course_id</code> is <code>NULL</code> on its row and only <code>c.course_id</code> holds 4:</p>
+${C("SELECT c.course_name, s.course_id AS from_student, c.course_id AS from_course\nFROM course AS c\nLEFT JOIN student AS s ON s.course_id = c.course_id;")}
+<h3>Why use aliases even when nothing clashes</h3>
+<ul class="plain">
+<li><strong>Anyone can see where each column comes from.</strong> With <code>s.</code> and <code>c.</code> in front, nobody needs the ERD to tell which table <code>course_name</code> lives in.</li>
+<li><strong>Queries are shorter and easier to read,</strong> especially when you join three or four tables.</li>
+<li><strong>Your query keeps working later.</strong> If someone adds a column to one table with the same name as a column in the other, an unprefixed column suddenly becomes ambiguous and the query breaks. Prefixed columns don't.</li>
+<li><strong>It's what teams expect.</strong> Most style guides ask for every column to be prefixed as soon as a query has more than one table.</li>
+</ul>
+<h3>Choosing good aliases</h3>
+<ul class="plain">
+<li>Use the first letter of the table, or a short abbreviation: <code>s</code> for student, <code>c</code> for course, <code>od</code> for Order Details.</li>
+<li>Avoid meaningless names like <code>a</code>, <code>b</code> and <code>t1</code>. They make the reader look back at <code>FROM</code> to find out what each one is.</li>
+<li>Be consistent: once you've used <code>c</code> for course, don't switch to <code>co</code> halfway through.</li>
+</ul>
+<p>Table aliases are not the same as the column aliases from <a href="#/lesson/select">Simple queries</a>. A column alias renames a heading in your result. A table alias is a short name for a table that you use inside the query.</p>
+${SAME('Table aliases work with or without <code>AS</code> (<code>student AS s</code> or <code>student s</code>). The Northwind lessons usually leave it out. Oracle doesn\'t allow <code>AS</code> before a table alias, so leaving it out is the most portable.')}`,
+    ex:[
+      {p:'This query works, but it\'s long: `SELECT student.student_name, course.course_name FROM student INNER JOIN course ON student.course_id = course.course_id`. Rewrite it using the alias s for student and c for course.', hint:'FROM student AS s INNER JOIN course AS c, then put s. and c. in front of every column, including in the ON.', needs:[{re:'\\bstudent\\s+(AS\\s+)?s\\b', msg:'Give student the alias s: FROM student AS s.'},{re:'\\bcourse\\s+(AS\\s+)?c\\b', msg:'Give course the alias c: JOIN course AS c.'}], starter:"-- Rewrite this query using the aliases s and c\nSELECT student.student_name, course.course_name\nFROM student\nINNER JOIN course ON student.course_id = course.course_id;\n", sol:"SELECT s.student_name, c.course_name\nFROM student AS s\nINNER JOIN course AS c ON s.course_id = c.course_id;"},
+      {p:'This query fails with an ambiguous column error. Fix it so it shows each student\'s name with their course_id.', hint:'Which table should course_id come from? Put the alias in front of it: s.course_id.', starter:"-- Fix the ambiguous column\nSELECT student_name, course_id\nFROM student AS s\nINNER JOIN course AS c ON s.course_id = c.course_id;\n", sol:"SELECT s.student_name, s.course_id\nFROM student AS s\nINNER JOIN course AS c ON s.course_id = c.course_id;"},
+      {p:'Using aliases, list every course with its course_id and course_name, and the names of its students. Include courses with no students, and make sure the Data course still shows its course_id.', hint:'Start FROM course AS c and LEFT JOIN student AS s. Take course_id from c, not s: on the Data row, s.course_id is NULL.', needs:[{re:'\\bcourse\\s+(AS\\s+)?(?!(ON|LEFT|INNER|RIGHT|FULL|CROSS|JOIN|WHERE|ORDER|GROUP)\\b)[a-z]\\w*', msg:'Give course an alias, such as FROM course AS c.'},{re:'\\bstudent\\s+(AS\\s+)?(?!(ON|LEFT|INNER|RIGHT|FULL|CROSS|JOIN|WHERE|ORDER|GROUP)\\b)[a-z]\\w*', msg:'Give student an alias, such as LEFT JOIN student AS s.'}], starter:"-- Write your query below, using aliases\n", sol:"SELECT c.course_id, c.course_name, s.student_name\nFROM course AS c\nLEFT JOIN student AS s ON s.course_id = c.course_id;"}
+    ]},
+
   innerjoin:{title:'Inner joins', summary:'Combine rows from two tables where their keys match.', cmds:['INNER JOIN','ON'],
     learn:`
 <p>The ERD shows <code>Products.SupplierID</code> pointing at <code>Suppliers.SupplierID</code>. A join follows that line. The <code>ON</code> clause says which columns must match:</p>
 ${C('SELECT Products.ProductName, Suppliers.CompanyName\nFROM Products\nINNER JOIN Suppliers ON Products.SupplierID = Suppliers.SupplierID;')}
 <div class="venn-inline">${VENN(['ab'],'INNER JOIN','Products','Suppliers')}<p>As in the <a href="#/lesson/joinsintro">Introduction to joins</a>, an <code>INNER JOIN</code> keeps only the rows with a match on both sides. A product with no supplier, or a supplier with no products, would be left out.</p></div>
-${TIP('When both tables have a column with the same name, such as <code>CompanyName</code> in Customers and Suppliers, prefix it with the table name. Otherwise you get an "ambiguous column" error.')}
+${TIP('When both tables have a column with the same name, such as <code>CompanyName</code> in Customers and Suppliers, prefix it with the table name or its alias, as in <a href="#/lesson/aliases">Table aliases</a>. Otherwise you get an "ambiguous column" error.')}
 ${C("SELECT Orders.OrderID, Orders.OrderDate, Customers.CompanyName\nFROM Orders\nINNER JOIN Customers ON Orders.CustomerID = Customers.CustomerID\nWHERE Customers.Country = 'Spain';")}
 ${SAME('<code>JOIN</code> on its own means <code>INNER JOIN</code> in all three.')}`,
     ex:[
@@ -876,9 +919,9 @@ ${SAME('<code>LEFT JOIN</code> can also be written <code>LEFT OUTER JOIN</code> 
       {p:'Show every employee\'s first and last name next to their manager\'s last name. Include the employee who has no manager.', hint:'Join Employees to itself: Employees e LEFT JOIN Employees m ON e.ReportsTo = m.EmployeeID.', sol:"SELECT e.FirstName, e.LastName, m.LastName AS 'Manager'\nFROM Employees e\nLEFT JOIN Employees m ON e.ReportsTo = m.EmployeeID;"}
     ]},
 
-  multijoin:{title:'Table aliases and multiple joins', summary:'Give tables short names and join three or more of them.', cmds:['FROM Products p','JOIN … JOIN'],
+  multijoin:{title:'Multiple joins', summary:'Join three or more tables, following the lines on the ERD.', cmds:['JOIN … JOIN'],
     learn:`
-<p>Writing <code>Products.ProductName</code> in full gets tiring. A table alias is a short name you give a table in <code>FROM</code> or <code>JOIN</code>, then use everywhere else in the query:</p>
+<p>The queries here use the table aliases from <a href="#/lesson/aliases">Table aliases</a>: <code>p</code> for Products, <code>s</code> for Suppliers and so on. Here's a two-table join to start:</p>
 ${C('SELECT p.ProductName, s.CompanyName\nFROM Products p\nLEFT JOIN Suppliers s ON p.SupplierID = s.SupplierID;')}
 <p>You can chain as many joins as you need. Each one adds a table and needs its own <code>ON</code> condition. Follow the lines on the ERD to see which keys to use.</p>
 ${C("SELECT p.ProductName  AS 'Product',\n       s.CompanyName  AS 'Supplier',\n       c.CategoryName AS 'Category'\nFROM Products p\nINNER JOIN Suppliers  s ON p.SupplierID = s.SupplierID\nINNER JOIN Categories c ON p.CategoryID = c.CategoryID;")}

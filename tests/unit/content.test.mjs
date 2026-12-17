@@ -17,7 +17,7 @@ describe('the learning path', () => {
     const inUnits = new Set(s.UNITS.flatMap(u => u.lessons));
     for (const id of lessonIds) assert.ok(inUnits.has(id), `lesson "${id}" isn't in any unit`);
   });
-  test('there are 50 lessons in 8 units', () => { assert.equal(lessonIds.length, 50); assert.equal(s.UNITS.length, 8); });
+  test('there are 51 lessons in 8 units', () => { assert.equal(lessonIds.length, 51); assert.equal(s.UNITS.length, 8); });
   test('every lesson has a title and a one-line summary', () => {
     for (const [id, L] of Object.entries(s.LESSONS)){ assert.ok(L.title && L.title.length < 60, `${id} title`); assert.ok(L.summary, `${id} summary`); }
   });

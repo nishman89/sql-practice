@@ -63,3 +63,16 @@ test('old saved WITH queries in Introduction to joins are replaced by the new st
   const ed = page.locator('#lessonEditor textarea, [data-testid="lesson-editor-input"]').first();
   await expect(ed).not.toHaveValue(/WITH/);
 });
+test('Table aliases: a correct result without the aliases asked for is not accepted', async ({ page }) => {
+  await page.goto('#/lesson/aliases');
+  await expect(id(page, 'aliases-erd').locator('svg')).toBeVisible();
+  await id(page, 'tab-exercise-1').click();
+  const ed = page.locator('#lessonEditor textarea, [data-testid="lesson-editor-input"]').first();
+  await ed.fill('SELECT student.student_name, course.course_name FROM student INNER JOIN course ON student.course_id = course.course_id;');
+  await id(page, 'lesson-run').click();
+  await expect(id(page, 'verdict')).toHaveAttribute('data-correct', 'false');
+  await expect(id(page, 'verdict')).toContainText('FROM student AS s');
+  await ed.fill('SELECT s.student_name, c.course_name FROM student s JOIN course c ON s.course_id = c.course_id;');
+  await id(page, 'lesson-run').click();
+  await expect(id(page, 'verdict')).toHaveAttribute('data-correct', 'true');
+});

@@ -91,13 +91,13 @@ tablets and phones.
 | **1. Foundations** | How this site works · What's a database · SQL flavours · Entity relationship diagrams · Data types · Types of SQL command · Creating tables · Primary and foreign keys · Inserting, updating and deleting data · Normalisation: 1NF to 3NF |
 | **2. Introduction to querying** | Meet Northwind · Simple queries · Operators · Sorting data · Removing duplicates and limiting results · Wildcards · Concatenation · Arithmetic operators · *Checkpoint* |
 | **3. Summarising data** | Aggregate functions · GROUP BY · HAVING · Working with NULL values · *Checkpoint* |
-| **4. Combining tables** | Introduction to joins · Inner joins · Left joins · Table aliases and multiple joins · *Checkpoint* |
+| **4. Combining tables** | Introduction to joins · Table aliases · Inner joins · Left joins · Multiple joins · *Checkpoint* |
 | **5. Subqueries** | Introduction to subqueries · Subqueries in WHERE · Subqueries in FROM and SELECT · EXISTS and NOT EXISTS · *Checkpoint* |
 | **6. Going further** | CASE statements · Date and string functions · Indexes · Views · Stored procedures |
 | **7. Advanced topics** | Window functions · Ranking functions · Comparing rows · Window frames · Statistical functions · Common table expressions · Temporary tables · Pivoting · Performance tuning · *Checkpoint* |
 | **8. Capstone project** | Capstone project (in the learner's own SQL Server or MySQL) |
 
-50 lessons, 142 exercises and 154 runnable examples in total. Unit 7 follows the *Advanced SQL* slides. **Stored procedures**
+51 lessons, 141 exercises and 162 runnable examples in total. Unit 7 follows the *Advanced SQL* slides. **Stored procedures**
 can't run in SQLite, so that lesson explains them with MySQL and T-SQL examples and ends with check questions instead of
 exercises. **Data types**, **Types of SQL command** (DML, DDL, DCL and TCL as in the course slides, `DELETE` vs `TRUNCATE` vs `DROP`, and which groups the course covers) and
 **Inserting, updating and deleting data** build on the `Customers` and `Orders` tables from Creating tables (the same names
