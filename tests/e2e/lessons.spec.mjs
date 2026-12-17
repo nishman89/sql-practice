@@ -25,3 +25,17 @@ test('"Run this" examples show results', async ({ page }) => {
   await page.goto('#/lesson/select'); await id(page, 'run-example-1').click();
   await expect(page.locator('[data-testid^="lesson-result-table"], [data-testid^="inline-result-1"] table').first()).toBeVisible();
 });
+test('Introduction to joins uses real student and course tables, with an ERD', async ({ page }) => {
+  await page.goto('#/lesson/joinsintro');
+  await expect(id(page, 'joins-erd')).toBeVisible();
+  await expect(id(page, 'joins-erd').locator('svg')).toBeVisible();
+  await expect(id(page, 'lesson-school-note')).toBeVisible();
+  await expect(id(page, 'lesson-body')).not.toContainText('WITH');
+  await id(page, 'run-example-1').click();
+  const result = page.locator('[data-testid^="lesson-result-table"], [data-testid^="inline-result-1"] table').first();
+  await expect(result).toContainText('Lee'); await expect(result).not.toContainText('Nicole');
+  await id(page, 'tab-exercise-1').click();
+  await page.locator('#lessonEditor textarea, [data-testid="lesson-editor-input"]').first().fill('SELECT student_name FROM student;');
+  await id(page, 'lesson-run').click();
+  await expect(page.locator('[data-testid^="lesson-result-table"]').first()).toContainText('Nicole');
+});

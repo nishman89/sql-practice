@@ -15,12 +15,13 @@ export async function loadSite(){
   if (cache) return cache;
   const ctx = vm.createContext({ console, atob, btoa });
   vm.runInContext(['src/engine.js','src/content/lessons.js','src/content/quizzes.js','src/content/dialects.js','src/content/intro.js','src/content/install.js','src/content/capstone.js'].map(read).join('\n') +
-    '\nglobalThis.X = { UNITS, LESSONS, PATH, QUIZZES, QUIZ_SETTINGS, DIALECTS, FLAVOURS_CHECK, DATABASES_CHECK, MYDB_SEED, INSTALL_OPTIONS, CAPSTONE_TASKS, runScript, compare, expected, addFns, friendlyError, splitStatements, stripComments };', ctx, { filename:'site' });
+    '\nglobalThis.X = { UNITS, LESSONS, PATH, QUIZZES, QUIZ_SETTINGS, DIALECTS, FLAVOURS_CHECK, DATABASES_CHECK, MYDB_SEED, SCHOOL_SEED, INSTALL_OPTIONS, CAPSTONE_TASKS, runScript, compare, expected, addFns, friendlyError, splitStatements, stripComments };', ctx, { filename:'site' });
   const SQL = await require('sql.js/dist/sql-asm-memory-growth.js')();
   const X = ctx.X;
   const northwind = () => { const d = new SQL.Database(fs.readFileSync(path.join(root, 'data/northwind.db'))); X.addFns(d); return d; };
   const mydb = () => { const d = new SQL.Database(); X.addFns(d); d.exec(X.MYDB_SEED); return d; };
-  cache = { ...X, SQL, northwind, mydb };
+  const school = () => { const d = new SQL.Database(); X.addFns(d); d.exec(X.SCHOOL_SEED); return d; };
+  cache = { ...X, SQL, northwind, mydb, school };
   return cache;
 }
 

@@ -69,8 +69,9 @@ const VENN = (regions, label, a='student', b='course') => {
 const VENN_CARD = (regions, title, sql) => `<figure class="venn-card">${VENN(regions, title)}<figcaption><b>${title}</b><code>${esc(sql)}</code></figcaption></figure>`;
 
 /* The made-up tables used in the join examples, built with WITH so they run without changing Northwind */
-const FAKE = "-- Set-up: two practice tables. Skip to the SELECT.\nWITH student(name, course) AS (VALUES\n    ('Lee', 1), ('Barry', 1), ('David', 2),\n    ('Tim', 3), ('Nicole', NULL)\n),\ncourse(id, name) AS (VALUES\n    (1, 'Business'), (2, 'Test'), (3, 'Dev'), (4, 'Data')\n)\n";
-const FAKE_START = FAKE + "-- Write your SELECT below, using student and course\n";
+/* The school tables for Introduction to joins (db:'school'): five students and four courses. Runs are always rolled back. */
+const SCHOOL_SEED = "CREATE TABLE course (\n    course_id    INTEGER PRIMARY KEY,\n    course_name  TEXT NOT NULL\n);\nCREATE TABLE student (\n    student_id    INTEGER PRIMARY KEY,\n    student_name  TEXT NOT NULL,\n    course_id     INTEGER,\n    FOREIGN KEY (course_id) REFERENCES course(course_id)\n);\nINSERT INTO course VALUES (1, 'Business'), (2, 'Test'), (3, 'Dev'), (4, 'Data');\nINSERT INTO student VALUES (1, 'Lee', 1), (2, 'Barry', 1), (3, 'David', 2), (4, 'Tim', 3), (5, 'Nicole', NULL);";
+const SCHOOL_START = "-- Write your SELECT below, using the student and course tables\n";
 
 /* The Customers and Orders tables from Creating tables (same names and data as the course notes).
    Lessons with db:'mydb' run on a fresh copy of these, and every run is rolled back. */
@@ -767,21 +768,25 @@ ${DIFF({title:'Replacing NULLs in each dialect', common:"COALESCE(Fax, Phone, 'N
     ]},
 
   /* ===== Unit 4 ===== */
-  joinsintro:{title:'Introduction to joins', summary:'What each kind of join keeps, shown with Venn diagrams and two small made-up tables.', cmds:['INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL OUTER JOIN','CROSS JOIN','ON'],
+  joinsintro:{title:'Introduction to joins', summary:'What each kind of join keeps, shown with Venn diagrams and two small tables of students and courses.', db:'school', rollback:true, cmds:['INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL OUTER JOIN','CROSS JOIN','ON'],
     learn:`
 <div class="analogy" data-testid="joins-analogy"><b>Think of a school with two lists</b>
-<p>A school keeps a <strong>list of students</strong> and a <strong>list of courses</strong>. Each student writes down the course they've picked. A join puts the two lists side by side, matching each student to their course, and the type of join decides who's left out:</p>
+<p>A school keeps a <strong>list of students</strong> and a <strong>list of courses</strong>. Each student writes down the number of the course they've picked (its <code>course_id</code>). A join puts the two lists side by side, matching each student to their course, and the type of join decides who's left out:</p>
 <ul class="plain"><li><strong>INNER JOIN</strong> is like the <em>class lists</em>: only students who've picked a course, and only courses that have students.</li>
 <li><strong>LEFT JOIN</strong> is like the <em>student register</em>: every student, with their course, or a blank if they haven't chosen one.</li>
 <li><strong>RIGHT JOIN</strong> is like the <em>course list</em>: every course, with its students, or empty if nobody has signed up.</li></ul>
-<p>The examples below use exactly this: five students and four courses.</p></div>
+<p>This lesson turns those two lists into two real tables: five students and four courses.</p></div>
 <p>A <strong>join</strong> combines rows from two tables by matching a column they share, usually a foreign key and the primary key it points at. The kind of join decides what happens to rows that <em>don't</em> have a match.</p>
-<p>To see the difference, here are two tiny tables. Each student's <code>course</code> holds a course <code>id</code>. Nicole hasn't chosen a course yet, and nobody has chosen Data:</p>
+<p>To see the difference, this lesson has its own two small tables: <strong>student</strong> and <strong>course</strong>. Each student's <code>course_id</code> holds the <code>course_id</code> of the course they've picked. Nicole hasn't chosen a course yet, so hers is <code>NULL</code>, and nobody has chosen Data:</p>
 <div class="two-tables">
-<table class="mini"><tr><th colspan="2">student</th></tr><tr><th>name</th><th>course</th></tr><tr><td>Lee</td><td>1</td></tr><tr><td>Barry</td><td>1</td></tr><tr><td>David</td><td>2</td></tr><tr><td>Tim</td><td>3</td></tr><tr><td>Nicole</td><td><em>NULL</em></td></tr></table>
-<table class="mini"><tr><th colspan="2">course</th></tr><tr><th>id</th><th>name</th></tr><tr><td>1</td><td>Business</td></tr><tr><td>2</td><td>Test</td></tr><tr><td>3</td><td>Dev</td></tr><tr><td>4</td><td>Data</td></tr></table>
+<table class="mini"><tr><th colspan="3">student</th></tr><tr><th>student_id</th><th>student_name</th><th>course_id</th></tr><tr><td>1</td><td>Lee</td><td>1</td></tr><tr><td>2</td><td>Barry</td><td>1</td></tr><tr><td>3</td><td>David</td><td>2</td></tr><tr><td>4</td><td>Tim</td><td>3</td></tr><tr><td>5</td><td>Nicole</td><td><em>NULL</em></td></tr></table>
+<table class="mini"><tr><th colspan="2">course</th></tr><tr><th>course_id</th><th>course_name</th></tr><tr><td>1</td><td>Business</td></tr><tr><td>2</td><td>Test</td></tr><tr><td>3</td><td>Dev</td></tr><tr><td>4</td><td>Data</td></tr></table>
 </div>
-${TIP('<strong>Don\'t worry about the <code>WITH</code> part.</strong> It\'s just a quick way of making these two temporary tables for this activity, so you can run the examples here. It\'s the same in every example and exercise, marked <em>Set-up</em>: skip it and read the <code>SELECT</code> at the bottom, which is the part that changes. (If you go on to the advanced unit, <a href="#/lesson/cte">Common table expressions</a> explains <code>WITH</code> properly.)')}
+<h3>How they're related</h3>
+<p>Before you join two tables, look at their ERD to find the columns that link them. Here, <code>student.course_id</code> is a <strong>foreign key</strong> pointing at <code>course.course_id</code>, the course table's primary key. That pair of columns is what goes in a join's <code>ON</code>:</p>
+<figure class="erd-fig school-erd" data-testid="joins-erd"><div data-erd="school"></div><figcaption>Read the line both ways: one course has zero or many students, and each student has zero or one course (zero, because <code>course_id</code> can be <code>NULL</code>, like Nicole's).</figcaption></figure>
+${TIP('<strong>Do this every time you join.</strong> Find the foreign key on the ERD and the primary key it points at, and you\'ve found your <code>ON</code>. For Northwind, press <strong>Show Northwind ERD</strong> next to the editor in any later lesson.')}
+<p>Every example below runs on these two tables, so press <strong>Run this</strong> on any of them.</p>
 <h3>The join map</h3>
 <p>Think of each table as a circle. Where they overlap are the rows that match. The shaded part is what each join keeps:</p>
 <div class="venn-grid">
@@ -789,31 +794,31 @@ ${VENN_CARD(['ab'],'INNER JOIN','student INNER JOIN course')}
 ${VENN_CARD(['a','ab'],'LEFT JOIN','student LEFT JOIN course')}
 ${VENN_CARD(['ab','b'],'RIGHT JOIN','student RIGHT JOIN course')}
 ${VENN_CARD(['a','ab','b'],'FULL OUTER JOIN','student FULL OUTER JOIN course')}
-${VENN_CARD(['a'],'Students with no course','student LEFT JOIN course … WHERE course.id IS NULL')}
-${VENN_CARD(['b'],'Courses with no students','course LEFT JOIN student … WHERE student.name IS NULL')}
-${VENN_CARD(['a','b'],'No match on either side','student FULL OUTER JOIN course … WHERE student.name IS NULL OR course.id IS NULL')}
+${VENN_CARD(['a'],'Students with no course','student LEFT JOIN course … WHERE course.course_id IS NULL')}
+${VENN_CARD(['b'],'Courses with no students','course LEFT JOIN student … WHERE student.student_name IS NULL')}
+${VENN_CARD(['a','b'],'No match on either side','student FULL OUTER JOIN course … WHERE student.student_name IS NULL OR course.course_id IS NULL')}
 </div>
 <h3>INNER JOIN: only the matches</h3>
 <div class="venn-inline">${VENN(['ab'],'INNER JOIN')}<p>Keeps the rows that match on both sides. Nicole has no course and nobody takes Data, so both disappear: <strong>4 rows</strong>.</p></div>
-${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nINNER JOIN course ON student.course = course.id;")}
+${C("SELECT student.student_name AS student, course.course_name AS course\nFROM student\nINNER JOIN course ON student.course_id = course.course_id;")}
 <h3>LEFT JOIN: everything from the left</h3>
 <div class="venn-inline">${VENN(['a','ab'],'LEFT JOIN')}<p>Keeps every row from the <strong>left</strong> table (the one in <code>FROM</code>), with NULLs where there's no match. Nicole now appears, with NULL for her course: <strong>5 rows</strong>.</p></div>
-${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nLEFT JOIN course ON student.course = course.id;")}
+${C("SELECT student.student_name AS student, course.course_name AS course\nFROM student\nLEFT JOIN course ON student.course_id = course.course_id;")}
 <h3>RIGHT JOIN: everything from the right</h3>
 <div class="venn-inline">${VENN(['ab','b'],'RIGHT JOIN')}<p>The mirror image: keeps every row from the <strong>right</strong> table. Data now appears with NULL for the student, and Nicole has gone again: <strong>5 rows</strong>.</p></div>
-${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nRIGHT JOIN course ON student.course = course.id;")}
+${C("SELECT student.student_name AS student, course.course_name AS course\nFROM student\nRIGHT JOIN course ON student.course_id = course.course_id;")}
 <p>Now swap the tables and use a <code>LEFT JOIN</code>. It's exactly the same result:</p>
-${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM course\nLEFT JOIN student ON student.course = course.id;")}
+${C("SELECT student.student_name AS student, course.course_name AS course\nFROM course\nLEFT JOIN student ON student.course_id = course.course_id;")}
 ${HD(['sqlite','tsql'],'FULL OUTER JOIN: everything from both')}
 <div class="venn-inline">${VENN(['a','ab','b'],'FULL OUTER JOIN')}<p>Keeps every row from both tables, matched where possible. Nicole and Data both appear, each with a NULL on the other side: <strong>6 rows</strong>.</p></div>
-${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nFULL OUTER JOIN course ON student.course = course.id;")}
+${C("SELECT student.student_name AS student, course.course_name AS course\nFROM student\nFULL OUTER JOIN course ON student.course_id = course.course_id;")}
 <h3>Finding rows with no match</h3>
 <div class="venn-inline">${VENN(['a'],'Left rows with no match')}<p>A <code>LEFT JOIN</code> followed by <code>WHERE right_table.key IS NULL</code> keeps only the left rows that found nothing. It's a common check for missing data: which students haven't chosen a course?</p></div>
-${C(FAKE + "SELECT student.name\nFROM student\nLEFT JOIN course ON student.course = course.id\nWHERE course.id IS NULL;")}
+${C("SELECT student.student_name\nFROM student\nLEFT JOIN course ON student.course_id = course.course_id\nWHERE course.course_id IS NULL;")}
 <h3>CROSS JOIN: every combination (optional)</h3>
 <p class="optional-note"><strong>Optional: you don't need to know this one.</strong> It isn't used in the exercises, quizzes or capstone. It's here so you'll recognise it, and the mistake it comes from.</p>
 <p>A <code>CROSS JOIN</code> has no <code>ON</code>. It pairs every row of one table with every row of the other: 5 students × 4 courses = <strong>20 rows</strong>. It's occasionally useful, but you mostly see it by accident, when a join is missing its <code>ON</code> condition.</p>
-${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nCROSS JOIN course;")}
+${C("SELECT student.student_name AS student, course.course_name AS course\nFROM student\nCROSS JOIN course;")}
 <h3>Why avoid RIGHT JOIN</h3>
 <ul class="plain">
 <li><strong>You never need it.</strong> Any right join can be written as a left join by swapping the two tables, as you saw above.</li>
@@ -825,11 +830,11 @@ ${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\
 ${DIFF({title:'Join support in each dialect', common:'INNER JOIN   LEFT JOIN   CROSS JOIN', otherTitle:'RIGHT and FULL OUTER JOIN', sqlite:'RIGHT, FULL OUTER: version 3.39 (2022) and later', mysql:'RIGHT: yes\nFULL OUTER: not supported', tsql:'RIGHT, FULL OUTER: yes', note:'MySQL gets the effect of a full outer join by combining a <code>LEFT JOIN</code> and a <code>RIGHT JOIN</code> with <code>UNION</code>. The <code>JOIN … ON</code> syntax is otherwise the same in all three.'})}
 ${TIP('The next lessons use <code>INNER JOIN</code> and <code>LEFT JOIN</code> on the real Northwind tables. <code>JOIN</code> on its own means <code>INNER JOIN</code>.')}`,
     ex:[
-      {p:'Show each student\'s name and their course name, for students who have a course.', hint:'INNER JOIN course ON student.course = course.id', starter:FAKE_START, sol:FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nINNER JOIN course ON student.course = course.id;"},
-      {p:'Show every student\'s name with their course name, including students without a course.', hint:'A LEFT JOIN from student keeps every student.', starter:FAKE_START, sol:FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nLEFT JOIN course ON student.course = course.id;"},
-      {p:'Which course has no students? Start FROM course and use a LEFT JOIN.', hint:'FROM course LEFT JOIN student …, then WHERE student.name IS NULL.', starter:FAKE_START, sol:FAKE + "SELECT course.name\nFROM course\nLEFT JOIN student ON student.course = course.id\nWHERE student.name IS NULL;"},
-      {p:'This query uses a RIGHT JOIN: `SELECT student.name, course.name FROM student RIGHT JOIN course ON student.course = course.id`. Rewrite it as a LEFT JOIN that returns the same rows.', hint:'Swap the tables: FROM course LEFT JOIN student. (The checker compares results, so it can\'t see which join you used. Aim for LEFT JOIN.)', starter:FAKE_START, sol:FAKE + "SELECT student.name AS student, course.name AS course\nFROM course\nLEFT JOIN student ON student.course = course.id;"},
-      {p:'Show every student and every course, matched up where possible, so both Nicole and Data appear.', hint:'FULL OUTER JOIN', starter:FAKE_START, sol:FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nFULL OUTER JOIN course ON student.course = course.id;"}
+      {p:'Show each student\'s name and their course name, for students who have a course.', hint:'INNER JOIN course ON student.course_id = course.course_id', starter:SCHOOL_START, sol:"SELECT student.student_name AS student, course.course_name AS course\nFROM student\nINNER JOIN course ON student.course_id = course.course_id;"},
+      {p:'Show every student\'s name with their course name, including students without a course.', hint:'A LEFT JOIN from student keeps every student.', starter:SCHOOL_START, sol:"SELECT student.student_name AS student, course.course_name AS course\nFROM student\nLEFT JOIN course ON student.course_id = course.course_id;"},
+      {p:'Which course has no students? Start FROM course and use a LEFT JOIN.', hint:'FROM course LEFT JOIN student …, then WHERE student.student_name IS NULL.', starter:SCHOOL_START, sol:"SELECT course.course_name\nFROM course\nLEFT JOIN student ON student.course_id = course.course_id\nWHERE student.student_name IS NULL;"},
+      {p:'This query uses a RIGHT JOIN: `SELECT student.student_name, course.course_name FROM student RIGHT JOIN course ON student.course_id = course.course_id`. Rewrite it as a LEFT JOIN that returns the same rows.', hint:'Swap the tables: FROM course LEFT JOIN student. (The checker compares results, so it can\'t see which join you used. Aim for LEFT JOIN.)', starter:SCHOOL_START, sol:"SELECT student.student_name AS student, course.course_name AS course\nFROM course\nLEFT JOIN student ON student.course_id = course.course_id;"},
+      {p:'Show every student and every course, matched up where possible, so both Nicole and Data appear.', hint:'FULL OUTER JOIN', starter:SCHOOL_START, sol:"SELECT student.student_name AS student, course.course_name AS course\nFROM student\nFULL OUTER JOIN course ON student.course_id = course.course_id;"}
     ]},
 
   innerjoin:{title:'Inner joins', summary:'Combine rows from two tables where their keys match.', cmds:['INNER JOIN','ON'],
