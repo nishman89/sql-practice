@@ -55,6 +55,8 @@ for (const u of UNITS) for (const id of u.lessons) {
     // A read-and-check lesson (such as Stored procedures): questions instead of exercises
     if (!L.learn) fail(id, 'needs "learn" content');
     L.check.forEach((q, i) => { if (!(q.q && Array.isArray(q.a) && q.a[q.c] != null && q.why)) fail(`${id}, check question ${i + 1}`, 'needs q, a (options), a valid c and why'); });
+  } else if (L.reading) {
+    if (!L.learn) fail(id, 'a reading lesson needs "learn" content');
   } else if (!Array.isArray(L.ex) || !L.ex.length) { fail(id, 'needs at least one exercise in "ex" (or check questions in "check")'); continue; }
   if (!L.checkpoint && !L.learn) fail(id, 'needs "learn" content (or checkpoint: true)');
   const db = L.db === 'mydb' ? makeMyDb() : L.db === 'school' ? makeSchool() : nwdb;   // lessons built on the Creating tables example get a fresh copy

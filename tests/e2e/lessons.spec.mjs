@@ -34,17 +34,32 @@ test('Introduction to joins uses real student and course tables, with an ERD', a
   await id(page, 'run-example-1').click();
   const result = page.locator('[data-testid^="lesson-result-table"], [data-testid^="inline-result-1"] table').first();
   await expect(result).toContainText('Lee'); await expect(result).not.toContainText('Nicole');
-  await id(page, 'tab-exercise-1').click();
   await page.locator('#lessonEditor textarea, [data-testid="lesson-editor-input"]').first().fill('SELECT student_name FROM student;');
   await id(page, 'lesson-run').click();
   await expect(page.locator('[data-testid^="lesson-result-table"]').first()).toContainText('Nicole');
 });
+test('Introduction to joins is a reading lesson that ends with parts of the Northwind ERD', async ({ page }) => {
+  await page.goto('#/lesson/joinsintro');
+  await expect(id(page, 'tab-exercise-1')).toHaveCount(0);
+  for (const [n, links] of [[1, ['Orders.CustomerID links to Customers.CustomerID']], [2, ['Products.CategoryID links to Categories.CategoryID', 'Products.SupplierID links to Suppliers.SupplierID']], [3, ['Order Details.OrderID links to Orders.OrderID', 'Order Details.ProductID links to Products.ProductID']]]){
+    const svg = id(page, `joins-nw-erd-${n}`).locator('svg');
+    await expect(svg).toBeVisible();
+    for (const l of links) await expect(svg).toHaveAttribute('aria-label', new RegExp(l.replace(/\./g, '\\.')));
+  }
+  await expect(id(page, 'lesson-status')).toHaveAttribute('data-done', 'false');
+  await id(page, 'mark-complete').click();
+  await expect(id(page, 'lesson-status')).toHaveAttribute('data-done', 'true');
+});
+test('learners who solved the old joins exercises keep the lesson ticked', async ({ page }) => {
+  await page.goto('#/path');
+  await page.evaluate(() => { const k='sqlPracticeLab.v1'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.exDone = {'joinsintro.0':true,'joinsintro.1':true,'joinsintro.2':true,'joinsintro.3':true,'joinsintro.4':true}; localStorage.setItem(k, JSON.stringify(v)); });
+  await page.reload();
+  await expect(id(page, 'lesson-status-joinsintro')).toHaveText('Done');
+});
 test('old saved WITH queries in Introduction to joins are replaced by the new starter', async ({ page }) => {
   await page.goto('#/path');
-  await page.evaluate(() => { const k='sqlPracticeLab.v1'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.drafts = { 'joinsintro:0': "WITH student(name, course) AS (VALUES ('Lee', 1))\nSELECT * FROM student;", 'joinsintro:learn': "WITH course(id, name) AS (VALUES (1,'Business'))\nSELECT * FROM course;" }; v.tab = { joinsintro:'learn' }; localStorage.setItem(k, JSON.stringify(v)); });
+  await page.evaluate(() => { const k='sqlPracticeLab.v1'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.drafts = { 'joinsintro:learn': "WITH course(id, name) AS (VALUES (1,'Business'))\nSELECT * FROM course;" }; v.tab = { joinsintro:'learn' }; localStorage.setItem(k, JSON.stringify(v)); });
   await page.reload(); await page.goto('#/lesson/joinsintro');
   const ed = page.locator('#lessonEditor textarea, [data-testid="lesson-editor-input"]').first();
-  await expect(ed).not.toHaveValue(/WITH/);
-  await id(page, 'tab-exercise-1').click();
   await expect(ed).not.toHaveValue(/WITH/);
 });

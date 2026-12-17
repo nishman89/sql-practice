@@ -11,6 +11,8 @@ const store = {
 };
 const P = Object.assign({ buildStep:0, buildDone:{}, exDone:{}, drafts:{}, tab:{}, quiz:{}, quizzes:{}, mapTables:[], sandbox:null, theme:null }, store.read());
 // Introduction to joins used to build its tables with WITH; drop any saved queries from that version so the new tables show
+// It also had five exercises: anyone who solved them all keeps the lesson ticked
+if ([0,1,2,3,4].every(i=>P.exDone['joinsintro.'+i])){ (P.markedDone=P.markedDone||{}).joinsintro=true; [0,1,2,3,4].forEach(i=>delete P.exDone['joinsintro.'+i]); }
 for (const k of Object.keys(P.drafts||{})) if (/^(joinsintro|innerjoin|leftjoin):/.test(k) && /\bWITH\s+(student|course)\b/i.test(P.drafts[k])) delete P.drafts[k];
 const save = () => store.write(P);
 
@@ -239,6 +241,7 @@ const FOUND = {
   map:{need:'Select at least three tables in the diagram to look inside them.', prog:()=>[Math.min(3,(P.mapTables||[]).length),3], label:'Explore the diagram'}
 };
 function lessonProg(id){ if (FOUND[id]) return FOUND[id].prog(); const L=LESSONS[id];
+  if (L.reading) return [0, 1];   // reading lessons: done when the learner marks them complete
   if (!L.ex) return [(P.checkDone||{})[id]?1:0, 1];
   return [L.ex.filter((_,i)=>P.exDone[id+'.'+i]).length, L.ex.length]; }
 const markedDone = id => !!(P.markedDone||{})[id];
@@ -317,7 +320,7 @@ function renderChrome(){
     ? h('button',{class:'btn small ghost',type:'button','data-testid':'unmark-complete',onclick:()=>setMark(false)},'Undo: mark as not complete')
     : h('button',{class:'btn small mark',type:'button','data-testid':'mark-complete',onclick:()=>setMark(true)},'✓ Mark lesson as complete');
   const state = done ? h('div',{class:'state ok','data-testid':'lesson-status','data-done':'true','data-manual':String(manual&&!auto)}, manual&&!auto ? 'Marked as complete.' : 'Lesson complete.', mark?' ':'', mark||'') :
-    h('div',{class:'state','data-testid':'lesson-status','data-done':'false'}, FOUND[id] ? `To complete this lesson: ${FOUND[id].need}` : `Solve all ${b} exercises to complete this lesson (${a} done).`, h('span',{class:'or'},' Or '), mark);
+    h('div',{class:'state','data-testid':'lesson-status','data-done':'false'}, FOUND[id] ? `To complete this lesson: ${FOUND[id].need}` : LESSONS[id].reading ? 'When you\'ve read this lesson, mark it as complete.' : `Solve all ${b} exercises to complete this lesson (${a} done).`, h('span',{class:'or'},' Or '), mark);
   const nexts=h('div',{class:'nexts'});
   if (k>0) nexts.append(h('button',{class:'btn ghost',type:'button','data-go':PATH[k-1].id,'data-testid':'previous-lesson'},'Previous lesson'));
   if (k<PATH.length-1) nexts.append(h('button',{class:'btn'+(done?' primary':''),type:'button','data-go':PATH[k+1].id,'data-testid':'next-lesson'}, `Next: ${LESSONS[PATH[k+1].id].title}`));
@@ -357,7 +360,7 @@ function renderPath(){
     u.lessons.forEach(id=>{
       const L=LESSONS[id]; num++;
       const isDone=lessonDone(id), isNext=nxt&&nxt.id===id; const [a,b]=lessonProg(id);
-      const status = isDone?'Done' : isNext?'Up next' : a>0 ? (FOUND[id]?'Started':`${a} of ${b} solved`) : (FOUND[id]?FOUND[id].label: L.ex?`${b} exercises`:`Read and ${L.check.length} questions`);
+      const status = isDone?'Done' : isNext?'Up next' : a>0 ? (FOUND[id]?'Started':`${a} of ${b} solved`) : (FOUND[id]?FOUND[id].label: L.ex?`${b} exercises`:L.reading?'Read':`Read and ${L.check.length} questions`);
       const node=h('span',{class:'node','aria-hidden':'true'}, isDone?h('span',{class:'tick'}):h('span',{}, L.checkpoint?'':String(num)));
       ol.append(h('li',{class:(isDone?'done ':'')+(isNext?'next ':'')+(L.checkpoint?'cp':''),'data-testid':`lesson-${id}`,'data-status':isDone?'done':isNext?'next':a>0?'started':'todo'},
         h('a',{href:'#/lesson/'+id,'data-testid':`lesson-link-${id}`}, node, h('span',{class:'t'}, L.title, h('small',{},L.summary)), h('span',{class:'s','data-testid':`lesson-status-${id}`},status))));
@@ -895,6 +898,12 @@ function renderLessonBody(){
   const L=LESSONS[curLesson]; const body=$('#lBody'); body.innerHTML=''; reveal={hint:false,sol:false};
   if (curTab==='learn'){
     body.innerHTML=L.learn; wireTabs(body);
+    $$('[data-erd-nw]',body).forEach((el,i)=>{ nwModel=nwModel||introspect(nw);
+      // A cut-down piece of the Northwind ERD: "Table:col,col|Table:col"; only the named columns, and only links between the named tables
+      const want=el.dataset.erdNw.split('|').map(x=>{ const [t,c]=x.split(':'); return [t,c.split(',')]; });
+      const names=want.map(w=>w[0]);
+      const part=want.map(([t,cs])=>{ const T=nwModel.find(x=>x.name===t)||{cols:[],fks:[]}; return {name:t, cols:cs.map(c=>({...(T.cols.find(x=>x.name===c)||{name:c,type:''})})), fks:T.fks.filter(f=>names.includes(f.parent) && cs.includes(f.from))}; });
+      renderERD(el, part, {testPrefix:'nwpart'+(i+1), maxScale:1.2, label:'Part of the Northwind ERD: '+part.flatMap(t=>t.fks.map(f=>`${t.name}.${f.from} links to ${f.parent}.${f.to}`)).join('; ')}); });
     $$('[data-erd="school"]',body).forEach(el=>renderERD(el, SCHOOL_MODEL, {testPrefix:'school', maxScale:1.7, label:'ERD of student and course: student.course_id is a foreign key to course.course_id'}));
     $$('pre.ex',body).forEach((pre,n)=>{
       const sql=pre.textContent; const wrap=h('div',{class:'example','data-testid':`example-${n+1}`}); pre.replaceWith(wrap); wrap.append(pre);
