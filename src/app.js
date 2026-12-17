@@ -10,6 +10,8 @@ const store = {
   write(d){ try { localStorage.setItem(this.key, JSON.stringify(d)); } catch(e){} }
 };
 const P = Object.assign({ buildStep:0, buildDone:{}, exDone:{}, drafts:{}, tab:{}, quiz:{}, quizzes:{}, mapTables:[], sandbox:null, theme:null }, store.read());
+// Introduction to joins used to build its tables with WITH; drop any saved queries from that version so the new tables show
+for (const k of Object.keys(P.drafts||{})) if (/^(joinsintro|innerjoin|leftjoin):/.test(k) && /\bWITH\s+(student|course)\b/i.test(P.drafts[k])) delete P.drafts[k];
 const save = () => store.write(P);
 
 /* ---------- Header, footer and back-to-top (shared look with the ISTQB study site) ---------- */

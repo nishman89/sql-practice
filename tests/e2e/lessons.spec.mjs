@@ -39,3 +39,12 @@ test('Introduction to joins uses real student and course tables, with an ERD', a
   await id(page, 'lesson-run').click();
   await expect(page.locator('[data-testid^="lesson-result-table"]').first()).toContainText('Nicole');
 });
+test('old saved WITH queries in Introduction to joins are replaced by the new starter', async ({ page }) => {
+  await page.goto('#/path');
+  await page.evaluate(() => { const k='sqlPracticeLab.v1'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.drafts = { 'joinsintro:0': "WITH student(name, course) AS (VALUES ('Lee', 1))\nSELECT * FROM student;", 'joinsintro:learn': "WITH course(id, name) AS (VALUES (1,'Business'))\nSELECT * FROM course;" }; v.tab = { joinsintro:'learn' }; localStorage.setItem(k, JSON.stringify(v)); });
+  await page.reload(); await page.goto('#/lesson/joinsintro');
+  const ed = page.locator('#lessonEditor textarea, [data-testid="lesson-editor-input"]').first();
+  await expect(ed).not.toHaveValue(/WITH/);
+  await id(page, 'tab-exercise-1').click();
+  await expect(ed).not.toHaveValue(/WITH/);
+});
