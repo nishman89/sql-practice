@@ -69,7 +69,7 @@ const VENN = (regions, label, a='student', b='course') => {
 const VENN_CARD = (regions, title, sql) => `<figure class="venn-card">${VENN(regions, title)}<figcaption><b>${title}</b><code>${esc(sql)}</code></figcaption></figure>`;
 
 /* The made-up tables used in the join examples, built with WITH so they run without changing Northwind */
-const FAKE = "WITH student(name, course) AS (VALUES\n    ('Lee', 1), ('Barry', 1), ('David', 2),\n    ('Tim', 3), ('Nicole', NULL)\n),\ncourse(id, name) AS (VALUES\n    (1, 'Business'), (2, 'Test'), (3, 'Dev'), (4, 'Data')\n)\n";
+const FAKE = "-- Set-up: two practice tables. Skip to the SELECT.\nWITH student(name, course) AS (VALUES\n    ('Lee', 1), ('Barry', 1), ('David', 2),\n    ('Tim', 3), ('Nicole', NULL)\n),\ncourse(id, name) AS (VALUES\n    (1, 'Business'), (2, 'Test'), (3, 'Dev'), (4, 'Data')\n)\n";
 const FAKE_START = FAKE + "-- Write your SELECT below, using student and course\n";
 
 /* The Customers and Orders tables from Creating tables (same names and data as the course notes).
@@ -81,7 +81,7 @@ const MYDB_TABLES = `<div class="two-tables">
 </div>`;
 
 /* The made-up café tables used in Introduction to subqueries */
-const SHOP = "WITH product(name, category, price) AS (VALUES\n    ('Tea', 'Drinks', 3),    ('Coffee', 'Drinks', 4),\n    ('Juice', 'Drinks', 6),  ('Biscuits', 'Food', 2),\n    ('Cake', 'Food', 5),     ('Soup', 'Food', 7)\n),\nsale(product, qty) AS (VALUES\n    ('Tea', 10), ('Cake', 4),\n    ('Tea', 2),  ('Juice', 1)\n)\n";
+const SHOP = "-- Set-up: two practice tables. Skip to the SELECT.\nWITH product(name, category, price) AS (VALUES\n    ('Tea', 'Drinks', 3),    ('Coffee', 'Drinks', 4),\n    ('Juice', 'Drinks', 6),  ('Biscuits', 'Food', 2),\n    ('Cake', 'Food', 5),     ('Soup', 'Food', 7)\n),\nsale(product, qty) AS (VALUES\n    ('Tea', 10), ('Cake', 4),\n    ('Tea', 2),  ('Juice', 1)\n)\n";
 const SHOP_START = SHOP + "-- Write your SELECT below, using product and sale\n";
 
 /* Creating tables: how the dialects differ (shown on the Creating tables page) */
@@ -769,13 +769,19 @@ ${DIFF({title:'Replacing NULLs in each dialect', common:"COALESCE(Fax, Phone, 'N
   /* ===== Unit 4 ===== */
   joinsintro:{title:'Introduction to joins', summary:'What each kind of join keeps, shown with Venn diagrams and two small made-up tables.', cmds:['INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL OUTER JOIN','CROSS JOIN','ON'],
     learn:`
+<div class="analogy" data-testid="joins-analogy"><b>Think of a school with two lists</b>
+<p>A school keeps a <strong>list of students</strong> and a <strong>list of courses</strong>. Each student writes down the course they've picked. A join puts the two lists side by side, matching each student to their course, and the type of join decides who's left out:</p>
+<ul class="plain"><li><strong>INNER JOIN</strong> is like the <em>class lists</em>: only students who've picked a course, and only courses that have students.</li>
+<li><strong>LEFT JOIN</strong> is like the <em>student register</em>: every student, with their course, or a blank if they haven't chosen one.</li>
+<li><strong>RIGHT JOIN</strong> is like the <em>course list</em>: every course, with its students, or empty if nobody has signed up.</li></ul>
+<p>The examples below use exactly this: five students and four courses.</p></div>
 <p>A <strong>join</strong> combines rows from two tables by matching a column they share, usually a foreign key and the primary key it points at. The kind of join decides what happens to rows that <em>don't</em> have a match.</p>
 <p>To see the difference, here are two tiny tables. Each student's <code>course</code> holds a course <code>id</code>. Nicole hasn't chosen a course yet, and nobody has chosen Data:</p>
 <div class="two-tables">
 <table class="mini"><tr><th colspan="2">student</th></tr><tr><th>name</th><th>course</th></tr><tr><td>Lee</td><td>1</td></tr><tr><td>Barry</td><td>1</td></tr><tr><td>David</td><td>2</td></tr><tr><td>Tim</td><td>3</td></tr><tr><td>Nicole</td><td><em>NULL</em></td></tr></table>
 <table class="mini"><tr><th colspan="2">course</th></tr><tr><th>id</th><th>name</th></tr><tr><td>1</td><td>Business</td></tr><tr><td>2</td><td>Test</td></tr><tr><td>3</td><td>Dev</td></tr><tr><td>4</td><td>Data</td></tr></table>
 </div>
-<p>Every example below builds these two tables with <code>WITH</code> at the top, so you can run it here. Only the <code>SELECT</code> at the bottom changes.</p>
+${TIP('<strong>Don\'t worry about the <code>WITH</code> part.</strong> It\'s just a quick way of making these two temporary tables for this activity, so you can run the examples here. It\'s the same in every example and exercise, marked <em>Set-up</em>: skip it and read the <code>SELECT</code> at the bottom, which is the part that changes. (If you go on to the advanced unit, <a href="#/lesson/cte">Common table expressions</a> explains <code>WITH</code> properly.)')}
 <h3>The join map</h3>
 <p>Think of each table as a circle. Where they overlap are the rows that match. The shaded part is what each join keeps:</p>
 <div class="venn-grid">
@@ -804,7 +810,8 @@ ${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\
 <h3>Finding rows with no match</h3>
 <div class="venn-inline">${VENN(['a'],'Left rows with no match')}<p>A <code>LEFT JOIN</code> followed by <code>WHERE right_table.key IS NULL</code> keeps only the left rows that found nothing. It's a common check for missing data: which students haven't chosen a course?</p></div>
 ${C(FAKE + "SELECT student.name\nFROM student\nLEFT JOIN course ON student.course = course.id\nWHERE course.id IS NULL;")}
-<h3>CROSS JOIN: every combination</h3>
+<h3>CROSS JOIN: every combination (optional)</h3>
+<p class="optional-note"><strong>Optional: you don't need to know this one.</strong> It isn't used in the exercises, quizzes or capstone. It's here so you'll recognise it, and the mistake it comes from.</p>
 <p>A <code>CROSS JOIN</code> has no <code>ON</code>. It pairs every row of one table with every row of the other: 5 students × 4 courses = <strong>20 rows</strong>. It's occasionally useful, but you mostly see it by accident, when a join is missing its <code>ON</code> condition.</p>
 ${C(FAKE + "SELECT student.name AS student, course.name AS course\nFROM student\nCROSS JOIN course;")}
 <h3>Why avoid RIGHT JOIN</h3>
@@ -883,7 +890,8 @@ ${SAME('Table aliases can be written with or without <code>AS</code> (<code>Prod
   subintro:{title:'Introduction to subqueries', summary:'A query inside a query: what it returns, where it can go, and how the database works it out.', cmds:['(SELECT …)','IN','EXISTS','FROM (SELECT …) AS t'],
     learn:`
 <p>A <strong>subquery</strong> is a <code>SELECT</code> written inside another statement, in brackets. It lets you use the answer to one question inside another, in one go, without writing the first answer down.</p>
-<p>To see how they work, here's a tiny café. Every example below builds these two tables with <code>WITH</code>, so you can run it here:</p>
+<p>To see how they work, here's a tiny café:</p>
+${TIP('<strong>Don\'t worry about the <code>WITH</code> part.</strong> It\'s just a quick way of making these two temporary tables for this activity, so you can run the examples here. It\'s marked <em>Set-up</em> in every example: skip it and read the query underneath.')}
 <div class="two-tables">
 <table class="mini"><tr><th colspan="3">product</th></tr><tr><th>name</th><th>category</th><th>price</th></tr><tr><td>Tea</td><td>Drinks</td><td>3</td></tr><tr><td>Coffee</td><td>Drinks</td><td>4</td></tr><tr><td>Juice</td><td>Drinks</td><td>6</td></tr><tr><td>Biscuits</td><td>Food</td><td>2</td></tr><tr><td>Cake</td><td>Food</td><td>5</td></tr><tr><td>Soup</td><td>Food</td><td>7</td></tr></table>
 <table class="mini"><tr><th colspan="2">sale</th></tr><tr><th>product</th><th>qty</th></tr><tr><td>Tea</td><td>10</td></tr><tr><td>Cake</td><td>4</td></tr><tr><td>Tea</td><td>2</td></tr><tr><td>Juice</td><td>1</td></tr></table>
